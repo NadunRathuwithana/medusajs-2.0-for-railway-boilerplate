@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useRef } from "react"
-import { trackPurchase, whenTrackersReady } from "@lib/analytics/track"
+import { setMetaUserData, trackPurchase, userDataFrom, whenTrackersReady } from "@lib/analytics/track"
 import { wasEventTracked, markEventTracked } from "@lib/analytics/dedup"
 
 export default function PurchaseTracker({ order }: { order: any }) {
@@ -29,6 +29,7 @@ export default function PurchaseTracker({ order }: { order: any }) {
         tracked.current = false
         return
       }
+      setMetaUserData(userDataFrom(order))
       trackPurchase(
         {
           id: order.id,

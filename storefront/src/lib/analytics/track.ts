@@ -18,6 +18,63 @@ const qtySum = (items: any[]) => items.reduce((n, i) => n + (Number(i.quantity) 
 const metaContents = (items: any[]) =>
   items.map((i) => ({ id: i.variant_id || i.id, quantity: Number(i.quantity) || 1, item_price: Number(i.unit_price) || 0 }))
 
+const PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID
+
+// Sri Lankan numbers as Meta wants them: digits only, with country code 94.
+const normalizePhone = (raw?: string | null): string | undefined => {
+  const d = (raw || "").replace(/\D/g, "")
+  if (!d) return undefined
+  if (d.startsWith("94")) return d
+  if (d.startsWith("0")) return "94" + d.slice(1)
+  return d.length === 9 ? "94" + d : d
+}
+const clean = (v?: string | null) => (v || "").toString().trim().toLowerCase() || undefined
+
+/**
+ * Manual advanced matching: re-init the Pixel with what the customer typed
+ * (email, phone, name, city, postcode). The Pixel hashes these in the browser
+ * before sending. Called once the address is known (checkout, order page).
+ */
+export const setMetaUserData = (src: {
+  email?: string | null
+  phone?: string | null
+  first_name?: string | null
+  last_name?: string | null
+  city?: string | null
+  postal_code?: string | null
+  country_code?: string | null
+  customer_id?: string | null
+}) => {
+  if (!isClient || !window.fbq || !PIXEL_ID) return
+  const data: Record<string, string> = {}
+  const put = (k: string, v?: string) => { if (v) data[k] = v }
+  put("em", clean(src.email))
+  put("ph", normalizePhone(src.phone))
+  put("fn", clean(src.first_name))
+  put("ln", clean(src.last_name))
+  put("ct", clean(src.city)?.replace(/[^a-z]/g, ""))
+  put("zp", clean(src.postal_code)?.replace(/\s/g, ""))
+  put("country", clean(src.country_code) || "lk")
+  put("external_id", src.customer_id || undefined)
+  if (!data.em && !data.ph) return
+  window.fbq("init", PIXEL_ID, data)
+}
+
+/** Advanced-matching fields from a Medusa cart or order. */
+export const userDataFrom = (o: any) => {
+  const a = o?.shipping_address || o?.billing_address || {}
+  return {
+    email: o?.email,
+    phone: a.phone || o?.billing_address?.phone,
+    first_name: a.first_name,
+    last_name: a.last_name,
+    city: a.city,
+    postal_code: a.postal_code,
+    country_code: a.country_code,
+    customer_id: o?.customer_id,
+  }
+}
+
 /** Wait (up to timeoutMs) for the Pixel / gtag scripts so early events are not dropped. */
 export const whenTrackersReady = (timeoutMs = 10000): Promise<boolean> =>
   new Promise((resolve) => {
