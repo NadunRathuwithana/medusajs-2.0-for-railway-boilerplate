@@ -35,41 +35,47 @@ const ShippingAddress = ({
     [customer?.addresses, countriesInRegion]
   )
 
+  // keepTyped: when syncing from a refreshed cart, never overwrite a field the
+  // customer has already filled (a cart refresh mid-typing/autofill used to
+  // wipe the form). Picking a saved address still replaces everything.
   const setFormAddress = (
     address?: HttpTypes.StoreCartAddress,
     email?: string,
-    phone2?: string
+    phone2?: string,
+    keepTyped = false
   ) => {
     address &&
-      setFormData((prevState: Record<string, any>) => ({
-        ...prevState,
-        "shipping_address.first_name": address?.first_name || "",
-        "shipping_address.last_name": address?.last_name || "",
-        "shipping_address.address_1": address?.address_1 || "",
-        "shipping_address.company": address?.company || "",
-        "shipping_address.postal_code": address?.postal_code || "",
-        "shipping_address.city": address?.city || "",
-        "shipping_address.country_code":
-          address?.country_code?.toLowerCase() || "",
-        "shipping_address.phone": address?.phone ? cleanPhone(address.phone) : "",
-        ...(phone2 ? { "shipping_address.phone_2": cleanPhone(phone2) } : {}),
-      }))
+      setFormData((prevState: Record<string, any>) => {
+        const v = (key: string, next: string) => (keepTyped && prevState[key] ? prevState[key] : next)
+        return {
+          ...prevState,
+          "shipping_address.first_name": v("shipping_address.first_name", address?.first_name || ""),
+          "shipping_address.last_name": v("shipping_address.last_name", address?.last_name || ""),
+          "shipping_address.address_1": v("shipping_address.address_1", address?.address_1 || ""),
+          "shipping_address.company": v("shipping_address.company", address?.company || ""),
+          "shipping_address.postal_code": v("shipping_address.postal_code", address?.postal_code || ""),
+          "shipping_address.city": v("shipping_address.city", address?.city || ""),
+          "shipping_address.country_code": v("shipping_address.country_code", address?.country_code?.toLowerCase() || ""),
+          "shipping_address.phone": v("shipping_address.phone", address?.phone ? cleanPhone(address.phone) : ""),
+          ...(phone2 ? { "shipping_address.phone_2": v("shipping_address.phone_2", cleanPhone(phone2)) } : {}),
+        }
+      })
 
     email &&
       setFormData((prevState: Record<string, any>) => ({
         ...prevState,
-        email: email,
+        email: keepTyped && prevState.email ? prevState.email : email,
       }))
   }
 
   useEffect(() => {
     // Ensure cart is not null and has a shipping_address before setting form data
     if (cart && cart.shipping_address) {
-      setFormAddress(cart?.shipping_address, cart?.email, (cart?.metadata as any)?.contact_phone_2)
+      setFormAddress(cart?.shipping_address, cart?.email, (cart?.metadata as any)?.contact_phone_2, true)
     }
 
     if (cart && !cart.email && customer?.email) {
-      setFormAddress(undefined, customer.email)
+      setFormAddress(undefined, customer.email, undefined, true)
     }
   }, [cart]) // Add cart as a dependency
 
