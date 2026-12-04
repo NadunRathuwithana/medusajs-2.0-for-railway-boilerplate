@@ -12,6 +12,7 @@ export type CmsBanner = {
   cta_label: string | null
   cta_href: string | null
   text_color?: string | null
+  text_color_mobile?: string | null
   alt: string | null
   image_desktop: string | null
   image_tablet: string | null

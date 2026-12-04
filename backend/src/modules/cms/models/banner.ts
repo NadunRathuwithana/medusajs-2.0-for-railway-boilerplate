@@ -20,6 +20,8 @@ const Banner = model.define("cms_banner", {
   cta_href: model.text().nullable(),
   // Headline/label colour as #RRGGBB. null = automatic (white on images).
   text_color: model.text().nullable(),
+  // Phone-only colour (< 768px). null = same as text_color.
+  text_color_mobile: model.text().nullable(),
   alt: model.text().nullable(),
   image_desktop: model.text().nullable(),
   image_tablet: model.text().nullable(),
