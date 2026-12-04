@@ -15,6 +15,13 @@ fs.copyFileSync(
   path.join(MEDUSA_SERVER_PATH, 'pnpm-lock.yaml')
 );
 
+// Copy pnpm patches (package.json -> pnpm.patchedDependencies points here,
+// so a frozen install inside .medusa/server fails without them)
+const patchesPath = path.join(process.cwd(), 'patches');
+if (fs.existsSync(patchesPath)) {
+  fs.cpSync(patchesPath, path.join(MEDUSA_SERVER_PATH, 'patches'), { recursive: true });
+}
+
 // Copy .env if it exists
 const envPath = path.join(process.cwd(), '.env');
 if (fs.existsSync(envPath)) {
