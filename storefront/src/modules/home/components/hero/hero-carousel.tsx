@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import { clx } from "@medusajs/ui"
 import CtaLink from "@modules/cms/cta-link"
 import { HERO_SIZE } from "@modules/cms/hero-size"
+import { bannerColorClass, bannerColorVars } from "@modules/cms/banner-color"
 
 export type Slide = {
   mobile: string
@@ -18,6 +19,8 @@ export type Slide = {
   subtext?: string
   // Text colour from the CMS (#RRGGBB); white when unset.
   color?: string
+  // Phone-only text colour (< 768px); falls back to `color`.
+  mobileColor?: string
   cta?: string
   href?: string
 }
@@ -150,21 +153,20 @@ const HeroCarousel = ({ slides: SLIDES = DEFAULT_SLIDES }: { slides?: Slide[] })
       ))}
 
       {/* Live text and call to action for the active slide */}
-      <div className="absolute inset-x-0 bottom-16 z-20 flex flex-col items-center px-6 text-center pointer-events-none">
+      <div className="absolute inset-x-0 bottom-16 z-20 flex flex-col items-center px-6 text-center pointer-events-none" style={bannerColorVars(SLIDES[index].color, SLIDES[index].mobileColor)}>
         {SLIDES[index].eyebrow && (
-          <span className="text-white/90 uppercase tracking-[0.3em] text-xs font-semibold mb-2" style={SLIDES[index].color ? { color: SLIDES[index].color } : undefined}>
+          <span className={`uppercase tracking-[0.3em] text-xs font-semibold mb-2 ${bannerColorClass("text-white/90", SLIDES[index].color, SLIDES[index].mobileColor)}`}>
             {SLIDES[index].eyebrow}
           </span>
         )}
         {SLIDES[index].title && (
-          <p className="text-white text-2xl md:text-4xl font-semibold tracking-tight mb-4 max-w-2xl" style={SLIDES[index].color ? { color: SLIDES[index].color } : undefined}>
+          <p className={`text-2xl md:text-4xl font-semibold tracking-tight mb-4 max-w-2xl ${bannerColorClass("text-white", SLIDES[index].color, SLIDES[index].mobileColor)}`}>
             {SLIDES[index].title}
           </p>
         )}
         {SLIDES[index].subtext && (
           <p
-            className="text-white/90 text-sm md:text-base max-w-xl mb-5 -mt-2"
-            style={SLIDES[index].color ? { color: SLIDES[index].color, opacity: 0.85 } : undefined}
+            className={`text-sm md:text-base max-w-xl mb-5 -mt-2 ${bannerColorClass("text-white/90", SLIDES[index].color, SLIDES[index].mobileColor)} ${SLIDES[index].color || SLIDES[index].mobileColor ? "opacity-[0.85]" : ""}`}
           >
             {SLIDES[index].subtext}
           </p>

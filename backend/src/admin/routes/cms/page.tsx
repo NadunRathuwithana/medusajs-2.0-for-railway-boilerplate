@@ -246,7 +246,7 @@ function Preview({ f }: { f: Banner }) {
           {(f.image_mobile || f.image_desktop) && (
             <img src={(f.image_mobile || f.image_desktop)!} alt="" className="absolute inset-0 h-full w-full object-cover object-top" />
           )}
-          {f.placement === "page" && (f.eyebrow || f.title) && (
+          {(f.placement === "page" || f.placement === "hero") && (f.eyebrow || f.title) && (
             <div className={`absolute inset-x-0 bottom-0 px-1.5 pb-2 ${textRight ? "text-left" : "text-center bg-gradient-to-t from-black/40 to-transparent pt-4"}`}>
               {f.eyebrow && <p className="text-[6px] font-medium text-white/90" style={(f.text_color_mobile || f.text_color) ? { color: (f.text_color_mobile || f.text_color)!, opacity: 0.9 } : undefined}>{f.eyebrow}</p>}
               {f.title && <p className="text-[10px] font-semibold leading-tight text-white" style={(f.text_color_mobile || f.text_color) ? { color: (f.text_color_mobile || f.text_color)! } : undefined}>{f.title}</p>}
@@ -254,7 +254,7 @@ function Preview({ f }: { f: Banner }) {
           )}
         </div>
         <Text size="xsmall" className="text-ui-fg-subtle self-end">
-          Mobile. Uses the mobile image, or the desktop image cropped from the top. Page banner text sits at the bottom on phones.
+          Mobile. Uses the mobile image, or the desktop image cropped from the top. Hero and page banner text sits at the bottom on phones.
         </Text>
       </div>
     </div>
@@ -373,7 +373,7 @@ function BannerEditor({
                 <Field label="Text colour" hint="Colour of the label and headline. Auto is white over the image.">
                   <TextColorField value={f.text_color} onChange={(v) => set({ text_color: v })} />
                 </Field>
-                <Field label="Mobile text colour" optional hint="Only on phones, where the text sits at the bottom of the mobile image. Leave on Same as desktop to use the colour above.">
+                <Field label="Mobile text colour" optional hint="Only on phones (hero slides and page banners). Leave on Same as desktop to use the colour above.">
                   <TextColorField value={f.text_color_mobile} onChange={(v) => set({ text_color_mobile: v })} autoLabel="Same as desktop" />
                 </Field>
                 <Field label="Link" optional hint="The whole banner opens this link when clicked. A page path like /categories/tote-bags, or a full URL.">

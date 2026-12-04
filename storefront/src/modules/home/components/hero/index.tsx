@@ -16,6 +16,7 @@ export default async function Hero() {
       title: b.title || undefined,
       subtext: b.body || undefined,
       color: b.text_color || undefined,
+      mobileColor: b.text_color_mobile || undefined,
       cta: b.cta_label || undefined,
       href: b.cta_href || undefined,
     }))
