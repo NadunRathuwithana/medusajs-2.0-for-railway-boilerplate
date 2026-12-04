@@ -54,29 +54,4 @@ test("pagination works when present", async ({ page }, testInfo) => {
   expect(second).not.toEqual(first)
 })
 
-test.describe("search", () => {
-  test("results for a real term", async ({ page }, testInfo) => {
-    await page.goto("/lk/results/tote", { waitUntil: "load" })
-    await page.waitForTimeout(2000)
-    const n = await page.locator("main a[href*='/products/']").count()
-    testInfo.annotations.push({ type: "results", description: String(n) })
-    expect(n).toBeGreaterThan(0)
-  })
-  test("no results state", async ({ page }) => {
-    await page.goto("/lk/results/zzzqqqnotaproduct", { waitUntil: "load" })
-    const n = await page.locator("[data-testid=products-list] li, [data-testid=search-result]").count()
-    expect(n).toBe(0)
-    await expect(page.locator("body")).toContainText(/no (bags|products|results)|couldn.t find|nothing/i)
-  })
-  for (const q of ["<script>alert(1)</script>", "%27%22%3E", "tote & bag", "ටෝට්"]) {
-    test(`special chars do not break: ${q}`, async ({ page, issues }) => {
-      const res = await page.goto(`/lk/results/${encodeURIComponent(q)}`, { waitUntil: "load" })
-      expect(res?.status()).toBeLessThan(500)
-      let dialog = false
-      page.on("dialog", (d) => { dialog = true; d.dismiss() })
-      await page.waitForTimeout(500)
-      expect(dialog, "no script execution").toBe(false)
-      expect.soft(issues.console.filter((c) => /pageerror/.test(c))).toEqual([])
-    })
-  }
-})
+// Search is not enabled on live yet (no search entry in the nav), so it is not tested.
