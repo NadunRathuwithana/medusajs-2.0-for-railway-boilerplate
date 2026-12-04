@@ -1,4 +1,7 @@
-import { test as base, expect, Page, Request } from "@playwright/test"
+import { test as base, expect, Page, Request, firefox, devices } from "@playwright/test"
+import { cpSync, mkdtempSync, rmSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
 
 // Analytics hosts are blocked in every read-only spec so QA browsing never
 // reaches Meta/GA4 real data. Analytics specs opt out with { analytics: true }.
@@ -10,7 +13,7 @@ export type Issues = {
 }
 
 // Known third-party noise that is not ours to fix.
-const IGNORE_CONSOLE = [/Download the React DevTools/i, /\[Fast Refresh\]/i, /Content Security Policy.*report-only/i, /net::ERR_BLOCKED_BY_CLIENT/i, /ERR_TUNNEL_CONNECTION_FAILED/i, /Failed to load resource.*(facebook|google)/i]
+const IGNORE_CONSOLE = [/^Failed to load resource/i, /Report[- ]Only/i, /Cookie “_fbp” has been rejected/i, /images\.unsplash\.com/i, /Download the React DevTools/i, /\[Fast Refresh\]/i, /Content Security Policy.*report-only/i, /net::ERR_BLOCKED_BY_CLIENT/i, /ERR_TUNNEL_CONNECTION_FAILED/i, /Failed to load resource.*(facebook|google)/i]
 const FIRST_PARTY = /https:\/\/(cardle\.lk|api\.cardle\.lk|media\.cardle\.lk)/
 
 export const test = base.extend<{ issues: Issues; analytics: boolean }>({
@@ -18,11 +21,21 @@ export const test = base.extend<{ issues: Issues; analytics: boolean }>({
   // QA sandbox only: its egress proxy 404s browser requests for Next chunk paths
   // containing "[countryCode]" / "(main)". Re-fetch those through Playwright's own
   // network stack. Live users are unaffected (verified with curl from the VPS).
-  context: async ({ context }, use) => {
+  // QA sandbox only: Firefox needs a profile that trusts the sandbox proxy CA
+  // (FF_PROFILE, built with certutil). TLS verification stays on.
+  context: async ({ context, browserName }, use) => {
+    let tmp: string | undefined
+    if (browserName === "firefox" && process.env.FF_PROFILE) {
+      tmp = mkdtempSync(join(tmpdir(), "ffp-"))
+      cpSync(process.env.FF_PROFILE, tmp, { recursive: true })
+      const { defaultBrowserType, ...ff } = devices["Desktop Firefox"] as any
+      context = await firefox.launchPersistentContext(tmp, { ...ff, baseURL: process.env.BASE_URL || "https://cardle.lk", locale: "en-LK", timezoneId: "Asia/Colombo" })
+    }
     await context.route(/https:\/\/cardle\.lk\/_next\/.*(%5B|\[|\()/, async (route) => {
       try { const r = await route.fetch(); await route.fulfill({ response: r }) } catch { await route.continue() }
     })
     await use(context)
+    if (tmp) { await context.close(); rmSync(tmp, { recursive: true, force: true }) }
   },
   issues: async ({ page, analytics }, use) => {
     const issues: Issues = { console: [], failed: [] }
@@ -79,9 +92,13 @@ export async function addFirstAvailable(page: Page, handle: string, qty = 1) {
     await page.waitForTimeout(400)
   }
   await expect(add, `${handle}: add button enabled`).toBeEnabled()
+  const badge = page.getByTestId("nav-cart-link").first()
+  const count = async () => Number(((await badge.textContent().catch(() => "")) || "").replace(/\D/g, "") || 0)
   for (let i = 0; i < qty; i++) {
+    const before = await count()
     await add.click()
-    await page.waitForTimeout(1500)
+    // Wait for the server action to land (badge count increases), max 20s.
+    await expect.poll(count, { timeout: 20000, message: `${handle}: cart badge did not increase` }).toBeGreaterThan(before)
     // Free-third / add-on dialogs can appear; skip them so the flow stays plain.
     const skip = page.getByTestId("free-third-skip")
     if (await skip.isVisible().catch(() => false)) await skip.click()

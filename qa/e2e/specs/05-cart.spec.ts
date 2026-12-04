@@ -48,7 +48,7 @@ test("stock limit: stepper or server stops at available stock", async ({ page },
     await plus.click()
     await page.waitForTimeout(1200)
   }
-  const shown = Number((await row.locator("span.select-none").first().textContent())?.trim())
+  const shown = Number((await row.locator("span.select-none").first().textContent({ timeout: 5000 }).catch(() => "0"))?.trim())
   const err = await page.locator("[data-testid=product-error-message], [role=alert], .text-rose-500").allTextContents()
   testInfo.annotations.push({ type: "stock", description: JSON.stringify({ clicks, shown, err }) })
   expect(shown).toBeGreaterThan(0)

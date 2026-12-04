@@ -1,44 +1,62 @@
 # Cardle live QA report
 
-Target: https://cardle.lk (storefront) and https://api.cardle.lk (backend), both on commit 05c81d1 (v2).
+Target: https://cardle.lk and https://api.cardle.lk, both on commit 05c81d1 (v2).
 Fix branch: `live-fixes` (from 05c81d1). Nothing deployed by QA.
-Started: 2026-12-05 (Asia/Colombo).
+Started 2026-12-05 (Asia/Colombo). Suite: `qa/e2e` (Playwright 1.56, read-only by default, analytics hosts blocked).
 
-Note on the brief: it says fixes go on `contabo` and media is on Cloudflare R2. Live now runs v2, so fixes go on `live-fixes`. Media is served from media.cardle.lk (MinIO behind Cloudflare), not R2.
+Notes on the brief: live now runs v2, so fixes go on `live-fixes`, not `contabo`. Media is served from media.cardle.lk (MinIO behind Cloudflare), not R2.
 
 ## Summary
 
 | Area | Tests run | Pass | Fail | Notes |
 |---|---|---|---|---|
-| 1 Setup | - | - | - | Specs in `qa/e2e/specs`. Browsers blocked by sandbox allowlist (see Blockers) |
-| 2 Functional (read-only) | pending | | | Waiting on domain access |
-| 3 Test orders | not started | | | |
-| 5 Security (partial, curl from VPS) | 14 | 11 | 3 | See SEC items |
-| 6 SEO (partial) | 4 | 3 | 1 | |
-
-## Blockers
-- B-01: QA sandbox cannot reach cardle.lk, api.cardle.lk, media.cardle.lk, or the Playwright browser CDN (cdn.playwright.dev, playwright.download.prss.microsoft.com). Needs them in the allowed domains. Curl checks so far were run from the VPS, low volume.
+| 1 Setup | - | - | - | Chromium, Firefox, WebKit installed. Sandbox proxy needs a route workaround for Next chunk URLs (test-side only) |
+| 2 Functional, Chromium | 71 | 67 | 4 | All 4 fails are real findings: CHK-01, SRCH-01, A11Y-01, CHK-03 |
+| 2 Functional, Firefox | 71 | 66 | 5 | Same 4 + payment-rules timing (CHK-04; spec now polls) |
+| 2 Functional, WebKit | 71 | 65 | 6 | Same 4 + 2 console-only "Failed to fetch RSC payload, falling back to browser navigation" (sandbox proxy, see OBS-01) |
+| 3 Test orders | not started | | | Waiting on QA product decision (see Decisions) |
+| 5 Security (partial, curl) | 14 | 11 | 3 | SEC-01..03 |
+| 6 SEO (partial) | 18 | 17 | 1 | SEO-01 |
 
 ## Issues
 
 | ID | Sev | Area | URL | Finding | Expected vs actual | Status |
 |---|---|---|---|---|---|---|
-| REG-01 | P2 | Region | https://cardle.lk/ | Country routing reads `x-vercel-ip-country` (middleware.ts:91). Cloudflare sends `cf-ipcountry`, so every visitor lands on /lk. Only one region exists (LKR), so international checkout (matrix #8) cannot be tested. | Expected: route by Cloudflare country. Actual: always /lk. Fine while LK-only; needs a decision before selling abroad. | open, needs decision |
-| SEC-01 | P3 | Security / CSP | all storefront pages | CSP (report-only) `connect-src` still lists `https://meilisearch-uat.up.railway.app` (old Railway host). Storefront also logs "Failed to fetch Meilisearch search key" on boot. | Expected: only current hosts. Actual: stale Railway host. Search impact to be confirmed in browser. | open |
-| SEC-02 | P3 | Security / admin | https://api.cardle.lk/app | Admin login has no `noindex` (no meta robots, no X-Robots-Tag, api robots.txt is 404). | Expected: admin not indexable. Actual: indexable if linked. | open |
-| SEC-03 | P2 | Security / dev | https://api-dev.cardle.lk/app | Dev admin login page is public (dev storefront is behind basic auth, dev API is not). Not linked from live. | Expected: dev not public. Actual: dev admin reachable by anyone. | open |
-| SEO-01 | P3 | SEO | https://cardle.lk/lk/collections/uncategorized | "Uncategorized" collection is in sitemap.xml. | Expected: only real collections. | open |
+| CHK-01 | P0 | Checkout | /lk/checkout | Delivery auto-select refreshes the cart ~2-3 s after load; the address form then re-copies `cart.shipping_address` (still empty) over what the customer typed. Autofill-style fill right after load lost 6 of 7 fields on live. Customer sees "Please complete your contact and address details". Repro: add any bag, open checkout, fill all fields within 2 s, wait 8 s. | Expected: typed values kept. Actual: wiped. | Fixed in `9a44ffb` (live-fixes), verified on local prod build (unpatched 1/3 runs lost data, patched 0/6). Awaiting deploy of storefront-prod |
+| CHK-04 | P2 | Checkout / payment | /lk/checkout | Card discount appears ~2 s after choosing Card and takes 3-7 s to clear after switching to COD (Chromium and Firefox). During that window the summary shows the card discount on a COD cart. Backend guard (complete-cart-guards) should reject such an order; to be confirmed with a real COD order in section 3. | Expected: discount removed before COD can be placed (or Place Order disabled while it syncs). | open, verify in section 3 |
+| INV-01 | P2 | Inventory (admin data) | admin | 32 of 41 variants have `manage_inventory=false` + backorder allowed, so any quantity can be ordered (cart accepted 13 x Horizon Green). Of the 9 tracked variants, 7 are out of stock. | Decision: intentional (made to order)? If not, enable inventory per variant. Section 3 stock checks only apply to tracked variants. | open, needs decision |
+| REG-01 | P2 | Region | / | Country routing reads `x-vercel-ip-country` (middleware.ts:91); Cloudflare sends `cf-ipcountry`. Every country lands on /lk (verified LK/GB/US/AU/unknown, /gb /us /au /xx all 308 to /lk). Only an LKR region exists, so matrix #8 (intl card) is not testable. | Fine while LK-only. Needs a decision before selling abroad. | open, needs decision |
+| A11Y-01 | P2 | Accessibility | /lk/products/* | PDP fullscreen gallery ("View fullscreen") is not a dialog: no role=dialog / aria-modal, close button has no accessible name, focus not trapped (Tab leaves it). Esc does close it. | Expected: dialog semantics + focus trap. | open |
+| SEC-03 | P2 | Security / dev | https://api-dev.cardle.lk/app | Dev admin login is public (dev storefront is behind basic auth, dev API is not). Not linked from live. | Expected: dev not public. | open |
+| SRCH-01 | P3 | Search | /lk/results/tote | Search returns 0 for every query. Storefront queries `meilisearch-uat.up.railway.app` (dead, 404 "Application not found"); the VPS Meilisearch (`meili-dev`) has no product index for live. Search entry is hidden in the nav on live (NEXT_PUBLIC_FEATURE_SEARCH_ENABLED unset), so customers can only reach it by URL. | Logged only. Fix when search is turned on (point at a live index or fall back to Medusa `q` search). | open |
+| SEC-01 | P3 | CSP | all pages | CSP (report-only) `connect-src` still lists the Railway Meilisearch host. | Remove with SRCH-01. | open |
+| CHK-02 | P3 | Checkout / money | /lk/checkout | Card 5% discount produces fractional rupees (Rs 99.60 on Rs 1,992; totals like Rs 15,012.20). | Expected: whole rupees (round discount). | open |
+| CHK-03 | P3 | Checkout | /lk/checkout | 9-digit mobile without leading 0 (771234567) rejected; 0771234567 and +94771234567 accepted, 12345 and letters rejected. | Could accept and normalise to 077... | open |
+| COPY-01 | P3 | Content | /lk/checkout | Terms line says "...read Medusa Store's Privacy Policy". | Should say Cardle. | open |
+| SEC-04 | P3 | CSP / content | /lk/about | About page loads an image from images.unsplash.com, which the CSP img-src does not allow. Report-only today, so it shows; enforcing the CSP would break it. | Host the image on media.cardle.lk or add the host. | open |
+| TRK-01 | P3 | Tracking | all pages | Firefox: cookie "_fbp" rejected for invalid domain. | Pixel cookie domain should match cardle.lk. | open |
+| SEC-02 | P3 | Admin | https://api.cardle.lk/app | Admin login has no noindex (no meta robots, no X-Robots-Tag, api robots.txt 404). | Admin not indexable. | open |
+| SEO-01 | P3 | SEO | /lk/collections/uncategorized | "Uncategorized" collection is in sitemap.xml and the footer, and shows an empty state. | Hide from sitemap/footer or delete the collection. | open |
 
-## Passed checks (so far)
-- Security headers on storefront: HSTS (1y, includeSubDomains), X-Frame-Options SAMEORIGIN, X-Content-Type-Options nosniff, Referrer-Policy strict-origin-when-cross-origin. CSP present but report-only.
-- CORS on api.cardle.lk: allowed origin https://cardle.lk echoed; unknown origin gets no allow-origin header (preflight 204 without ACAO), so browsers block it.
-- Publishable key on /admin/orders: 401.
-- Error responses: no stack traces (unknown_error / not_found JSON only).
-- Source maps: /_next/static/chunks/main.js.map 404.
-- 404s: unknown product, page and collection return 404.
-- robots.txt: allows crawl, blocks cart/checkout/account/search/order/api/admin.
-- sitemap.xml: 31 URLs, no dev hosts, no QA or internal packing product.
-- dev.cardle.lk behind basic auth (401); no dev links in live home HTML.
+## Observations (not issues)
+- OBS-01: WebKit through the QA sandbox proxy logs "Failed to fetch RSC payload ... Load failed" on client navigations; Next falls back to a full page load and the flow works. Not seen in Chromium/Firefox. Verify once on a real iPhone (Safari) to rule out a live issue.
+- OBS-02: The QA sandbox proxy 404s browser requests for Next chunk URLs containing [countryCode]/(main); the suite re-fetches those through Playwright. Live is unaffected (curl from VPS and sandbox return 200).
+
+## Passed (Chromium, same results in Firefox and WebKit unless noted)
+- 14 key pages: 200, exactly one H1, title + description present and unique, self canonical on cardle.lk, og:image, no console errors, no first-party 4xx/5xx.
+- Home: hero image loads, 31 internal links all resolve.
+- Store: products and LKR prices render; sort price asc/desc correct; categories/collections render; empty collection shows an empty state. No pagination (single page of 12).
+- Search: no-results state, XSS payload / encoded chars / Sinhala do not break the page or execute script.
+- 15 PDPs: price shown, in-stock variants addable, out-of-stock (heritage-tote, cardle-cloud) shows "Out of stock" and blocks add. All product images have alt text.
+- Cart: add, persists on reload and in a new tab, mini cart subtotal = cart page, qty 2 doubles subtotal (1,992 -> 3,984), remove -> empty state.
+- Checkout (no orders): LKR 500 shipping, total = subtotal + shipping (1,992 + 500 = 2,492). Card radio applies "Credit/Debit Card Off (5%)", code not shown, removed when switching to COD. COD disabled over LKR 8,000 with message (cart 15,012). Typed CARD_5/card_5 refused with "applied automatically when you pay by card"; other guesses invalid; no discount applied in any case. Invalid code shows an error.
+- Region: / -> /lk for all countries; unknown country prefixes fall back to /lk.
+- Security (curl): HSTS, X-Frame-Options, nosniff, Referrer-Policy present (CSP report-only). CORS allows only https://cardle.lk. Publishable key on /admin/orders = 401. No stack traces in errors. No public source maps. Unknown pages 404. robots.txt blocks cart/checkout/account/search/order/admin. sitemap: 31 URLs, no dev hosts. dev.cardle.lk behind basic auth, not linked from live.
+- No QA traffic caused 429 or 5xx on the backend (checked logs).
+
+## Decisions needed before section 3
+1. QA product hiding (brief: ask if it can't be hidden cleanly). It can't today: `metadata.internal` hides a product from listings and sitemap but also 404s its PDP, and the Meta/Google Merchant feeds do not filter it, so it would reach your ad catalogs. Options in chat.
+2. Server-side analytics: browser Pixel/GA4 can be intercepted in tests (counted, never sent). Server-side Meta CAPI and GA4 Measurement Protocol purchases will still send for test orders unless META_TEST_EVENT_CODE is set (backend-wide).
 
 ## Test order log
 | # | Order ID | Method | Amount | Result | Email | Pixel/GA4 | Cancelled | Refunded |
@@ -48,6 +66,7 @@ Note on the brief: it says fixes go on `contabo` and media is on Cloudflare R2. 
 - [ ] QA product hidden/archived
 - [ ] All QA orders cancelled/refunded
 - [ ] QA customer accounts listed
+- Read-only runs created only abandoned carts (no orders).
 
 ## Final verdict
-Pending.
+Pending. Do not push paid traffic until CHK-01 is deployed.
