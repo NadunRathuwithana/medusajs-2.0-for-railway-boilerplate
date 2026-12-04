@@ -10,11 +10,20 @@ export type Issues = {
 }
 
 // Known third-party noise that is not ours to fix.
-const IGNORE_CONSOLE = [/Download the React DevTools/i, /\[Fast Refresh\]/i, /Content Security Policy.*report-only/i, /net::ERR_BLOCKED_BY_CLIENT/i, /Failed to load resource.*(facebook|google)/i]
+const IGNORE_CONSOLE = [/Download the React DevTools/i, /\[Fast Refresh\]/i, /Content Security Policy.*report-only/i, /net::ERR_BLOCKED_BY_CLIENT/i, /ERR_TUNNEL_CONNECTION_FAILED/i, /Failed to load resource.*(facebook|google)/i]
 const FIRST_PARTY = /https:\/\/(cardle\.lk|api\.cardle\.lk|media\.cardle\.lk)/
 
 export const test = base.extend<{ issues: Issues; analytics: boolean }>({
   analytics: [false, { option: true }],
+  // QA sandbox only: its egress proxy 404s browser requests for Next chunk paths
+  // containing "[countryCode]" / "(main)". Re-fetch those through Playwright's own
+  // network stack. Live users are unaffected (verified with curl from the VPS).
+  context: async ({ context }, use) => {
+    await context.route(/https:\/\/cardle\.lk\/_next\/.*(%5B|\[|\()/, async (route) => {
+      try { const r = await route.fetch(); await route.fulfill({ response: r }) } catch { await route.continue() }
+    })
+    await use(context)
+  },
   issues: async ({ page, analytics }, use) => {
     const issues: Issues = { console: [], failed: [] }
     if (!analytics) await page.route(ANALYTICS, (r) => r.abort("blockedbyclient"))
@@ -60,21 +69,23 @@ export function money(text: string | null | undefined): number {
 
 /** Opens a PDP, picks the first in-stock option of each option group, adds to cart. */
 export async function addFirstAvailable(page: Page, handle: string, qty = 1) {
-  await page.goto(`/lk/products/${handle}`)
-  const groups = page.getByTestId("product-options")
-  const n = await groups.count()
-  for (let i = 0; i < n; i++) {
-    const opt = groups.nth(i).getByTestId("option-button").filter({ hasNot: page.locator("[disabled]") })
-    if (await opt.count()) await opt.first().click()
-  }
+  await page.goto(`/lk/products/${handle}`, { waitUntil: "load" })
   const add = page.getByTestId("add-product-button").first()
-  await expect(add).toBeEnabled()
+  // Options are flat option-buttons (no group wrapper). Try enabled ones until "Add" enables.
+  const opts = page.locator("[data-testid=option-button]:not([disabled])")
+  const n = await opts.count()
+  for (let i = 0; i < n && !(await add.isEnabled()); i++) {
+    await opts.nth(i).click()
+    await page.waitForTimeout(400)
+  }
+  await expect(add, `${handle}: add button enabled`).toBeEnabled()
   for (let i = 0; i < qty; i++) {
     await add.click()
+    await page.waitForTimeout(1500)
     // Free-third / add-on dialogs can appear; skip them so the flow stays plain.
     const skip = page.getByTestId("free-third-skip")
     if (await skip.isVisible().catch(() => false)) await skip.click()
-    await page.waitForTimeout(800)
+    await page.keyboard.press("Escape").catch(() => {})
   }
 }
 

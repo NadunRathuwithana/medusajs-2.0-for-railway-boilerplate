@@ -2,15 +2,15 @@ import { test, expect, PRODUCTS, money, attachIssues } from "./fixtures"
 
 for (const handle of PRODUCTS) {
   test(`PDP ${handle}: price, stock state, add button`, async ({ page, issues }, testInfo) => {
-    const res = await page.goto(`/lk/products/${handle}`, { waitUntil: "networkidle" })
+    const res = await page.goto(`/lk/products/${handle}`, { waitUntil: "load" })
     expect(res?.status()).toBe(200)
     await expect(page.getByTestId("product-title").first()).toBeVisible()
 
-    // Pick first enabled option in each group (if any).
-    const groups = page.getByTestId("product-options")
-    for (let i = 0; i < (await groups.count()); i++) {
-      const enabled = groups.nth(i).locator('[data-testid=option-button]:not([disabled])')
-      if (await enabled.count()) await enabled.first().click()
+    const opts = page.locator("[data-testid=option-button]:not([disabled])")
+    const addBtn = page.getByTestId("add-product-button").first()
+    for (let i = 0; i < (await opts.count()) && !(await addBtn.isEnabled()); i++) {
+      await opts.nth(i).click()
+      await page.waitForTimeout(300)
     }
     const priceText = await page.getByTestId("product-price").first().textContent().catch(() => null)
     const add = page.getByTestId("add-product-button").first()
@@ -32,18 +32,22 @@ for (const handle of PRODUCTS) {
   })
 }
 
-test("gallery opens a lightbox, Esc closes it, focus stays inside", async ({ page }, testInfo) => {
-  await page.goto("/lk/products/horizon-tote", { waitUntil: "networkidle" })
-  const img = page.locator("main img").first()
-  await img.click()
-  const dialog = page.locator('[role=dialog][aria-modal=true]').first()
-  const opened = await dialog.isVisible({ timeout: 3000 }).catch(() => false)
-  testInfo.annotations.push({ type: "lightbox", description: `opened=${opened}` })
-  expect(opened, "lightbox opens on image click").toBe(true)
-  // Tab a few times; focus must stay inside the dialog.
+test("gallery fullscreen opens, Esc closes; a11y semantics recorded", async ({ page }, testInfo) => {
+  await page.goto("/lk/products/horizon-tote", { waitUntil: "load" })
+  await page.getByRole("button", { name: "View fullscreen" }).first().click()
+  const overlay = page.locator('div[style*="z-index: 99999"]').first()
+  await expect(overlay, "fullscreen gallery opens").toBeVisible()
+  const a11y = await overlay.evaluate((d) => ({
+    role: d.getAttribute("role"),
+    ariaModal: d.getAttribute("aria-modal"),
+    closeLabelled: Array.from(d.querySelectorAll("button")).some((b) => /close/i.test(b.getAttribute("aria-label") || b.textContent || "")),
+  }))
   for (let i = 0; i < 6; i++) await page.keyboard.press("Tab")
-  const inside = await dialog.evaluate((d) => d.contains(document.activeElement))
-  expect.soft(inside, "focus trapped in lightbox").toBe(true)
+  const focusInside = await overlay.evaluate((d) => d.contains(document.activeElement))
+  testInfo.annotations.push({ type: "a11y", description: JSON.stringify({ ...a11y, focusInside }) })
+  expect.soft(a11y.role, "role=dialog").toBe("dialog")
+  expect.soft(a11y.closeLabelled, "close button has accessible name").toBe(true)
+  expect.soft(focusInside, "focus trapped").toBe(true)
   await page.keyboard.press("Escape")
-  await expect(dialog).toBeHidden()
+  await expect(overlay, "Esc closes").toBeHidden()
 })

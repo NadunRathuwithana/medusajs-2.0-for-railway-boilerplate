@@ -29,7 +29,7 @@ async function totals(page: Page) {
 
 test("guest checkout: address, LKR 500 shipping, totals math", async ({ page, issues }, testInfo) => {
   await addFirstAvailable(page, "essential-tote")
-  await page.goto("/lk/checkout", { waitUntil: "networkidle" })
+  await page.goto("/lk/checkout", { waitUntil: "load" })
   await fillAddress(page)
   const delivery = page.getByTestId("delivery-option-radio")
   if (await delivery.count()) await delivery.first().click()
@@ -48,7 +48,7 @@ test("guest checkout: address, LKR 500 shipping, totals math", async ({ page, is
 for (const [phone, ok] of [["0771234567", true], ["+94771234567", true], ["771234567", true], ["12345", false], ["abcdefghij", false]] as const) {
   test(`phone validation: ${phone} -> ${ok ? "accepted" : "rejected"}`, async ({ page }, testInfo) => {
     await addFirstAvailable(page, "essential-tote")
-    await page.goto("/lk/checkout", { waitUntil: "networkidle" })
+    await page.goto("/lk/checkout", { waitUntil: "load" })
     await fillAddress(page, phone)
     const err = await page.locator("[data-testid=address-error], [role=alert], .text-rose-500, .text-red-500").allTextContents()
     const phoneErr = err.filter((e) => /phone|mobile|number/i.test(e))
@@ -60,7 +60,7 @@ for (const [phone, ok] of [["0771234567", true], ["+94771234567", true], ["77123
 
 test("payment rules: card discount label, removal on switch; COD visible", async ({ page }, testInfo) => {
   await addFirstAvailable(page, "essential-tote")
-  await page.goto("/lk/checkout", { waitUntil: "networkidle" })
+  await page.goto("/lk/checkout", { waitUntil: "load" })
   await fillAddress(page)
   const delivery = page.getByTestId("delivery-option-radio")
   if (await delivery.count()) await delivery.first().click()
@@ -90,7 +90,7 @@ test("payment rules: card discount label, removal on switch; COD visible", async
 test("COD blocked over LKR 8,000 (no order is placed)", async ({ page }, testInfo) => {
   // Add enough of the priciest in-stock bag to exceed 8,000.
   await addFirstAvailable(page, "cardle-voyage", 3)
-  await page.goto("/lk/checkout", { waitUntil: "networkidle" })
+  await page.goto("/lk/checkout", { waitUntil: "load" })
   await fillAddress(page)
   const delivery = page.getByTestId("delivery-option-radio")
   if (await delivery.count()) await delivery.first().click()
@@ -109,7 +109,7 @@ test("COD blocked over LKR 8,000 (no order is placed)", async ({ page }, testInf
 test.describe("promo codes", () => {
   test.beforeEach(async ({ page }) => {
     await addFirstAvailable(page, "essential-tote")
-    await page.goto("/lk/cart", { waitUntil: "networkidle" })
+    await page.goto("/lk/cart", { waitUntil: "load" })
   })
   for (const code of ["CARD_5", "card_5", "CARD5", "CARD-5", "CARDOFF", "ONEPAY_5"]) {
     test(`card promo cannot be typed: ${code}`, async ({ page }, testInfo) => {
@@ -131,4 +131,18 @@ test.describe("promo codes", () => {
     await page.getByTestId("discount-apply-button").click()
     await expect(page.getByTestId("discount-error-message")).toBeVisible({ timeout: 10000 })
   })
+})
+
+// CHK-01 regression: an autofill-style fill right after load must survive the
+// cart refresh caused by delivery auto-select.
+test("autofill right after load keeps every field (CHK-01)", async ({ page }, testInfo) => {
+  await addFirstAvailable(page, "essential-tote")
+  await page.goto("/lk/checkout", { waitUntil: "load" })
+  const data: Record<string, string> = { "first-name": "QA", "last-name": "TEST", address: "QA TEST DO NOT SHIP, 1 Test Road", "postal-code": "00300", city: "Colombo", email: "qa+chk01@cardle.lk", phone: "0771234567" }
+  for (const [k, v] of Object.entries(data)) await page.getByTestId(`shipping-${k}-input`).fill(v)
+  await page.waitForTimeout(8000)
+  const lost: string[] = []
+  for (const [k, v] of Object.entries(data)) if ((await page.getByTestId(`shipping-${k}-input`).inputValue()) !== v) lost.push(k)
+  testInfo.annotations.push({ type: "lost", description: JSON.stringify(lost) })
+  expect(lost, "fields wiped by cart refresh").toEqual([])
 })

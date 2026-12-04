@@ -29,7 +29,7 @@ for (const cc of ["gb", "us", "au", "xx"]) {
 }
 
 test("LK prices are LKR", async ({ page }) => {
-  await page.goto("/lk/store", { waitUntil: "networkidle" })
-  const p = (await page.getByTestId("price").first().textContent()) || ""
+  await page.goto("/lk/store", { waitUntil: "load" })
+  const p = (await page.getByTestId("products-list").locator("li").first().textContent()) || ""
   expect(p).toMatch(/LKR|Rs|රු/i)
 })

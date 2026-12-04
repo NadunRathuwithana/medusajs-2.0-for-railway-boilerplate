@@ -6,7 +6,7 @@ const seen = { titles: new Map<string, string>(), descs: new Map<string, string>
 
 for (const path of KEY_PAGES) {
   test(`page ${path} loads clean`, async ({ page, issues }, testInfo) => {
-    const res = await page.goto(path, { waitUntil: "networkidle" })
+    const res = await page.goto(path, { waitUntil: "load" })
     expect(res?.status(), "HTTP status").toBe(200)
 
     const title = await page.title()
@@ -34,7 +34,7 @@ for (const path of KEY_PAGES) {
 }
 
 test("home: hero/banners and promo render, internal links resolve", async ({ page, request, issues }, testInfo) => {
-  await page.goto("/lk", { waitUntil: "networkidle" })
+  await page.goto("/lk", { waitUntil: "load" })
   // Hero: some large image above the fold must have loaded.
   const heroImg = page.locator("main img").first()
   await expect(heroImg).toBeVisible()
