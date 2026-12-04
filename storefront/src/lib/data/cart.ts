@@ -382,7 +382,7 @@ export async function initiatePaymentSession(
   }
 }
 
-export const CARD_PROMO_TYPED_MESSAGE =
+const CARD_PROMO_TYPED_MESSAGE =
   "This discount is applied automatically when you pay by card. It can't be entered as a code."
 
 // Payment-method discounts (card 5% etc.) are applied only by the checkout
