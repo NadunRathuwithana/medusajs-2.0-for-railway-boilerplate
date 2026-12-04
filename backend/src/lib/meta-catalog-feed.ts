@@ -152,6 +152,7 @@ async function fetchCatalogProducts(container: MedusaContainer): Promise<{
       "title",
       "description",
       "handle",
+      "metadata",
       "thumbnail",
       "images.url",
       "variants.id",
@@ -177,7 +178,12 @@ async function fetchCatalogProducts(container: MedusaContainer): Promise<{
     },
   })
 
-  return { products: products as unknown as FeedProduct[], region }
+  // Internal products (packing line, QA test items) never go to ad catalogs.
+  const shoppable = (products as any[]).filter(
+    (p) => !p?.metadata?.internal && p?.handle !== "internal-packing"
+  )
+
+  return { products: shoppable as unknown as FeedProduct[], region }
 }
 
 /**
