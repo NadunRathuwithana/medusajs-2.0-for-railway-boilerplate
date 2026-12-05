@@ -277,6 +277,14 @@ export default async function Footer() {
                     FAQ
                   </LocalizedClientLink>
                 </li>
+                <li>
+                  <LocalizedClientLink
+                    href="/blog"
+                    className="hover:text-white transition-colors"
+                  >
+                    Blog
+                  </LocalizedClientLink>
+                </li>
               </ul>
             </div>
 

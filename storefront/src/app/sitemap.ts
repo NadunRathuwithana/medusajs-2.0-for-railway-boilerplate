@@ -1,5 +1,6 @@
 import { MetadataRoute } from "next"
 import { sdk } from "@lib/config"
+import { POSTS } from "@modules/blog/posts"
 
 const BASE_URL = "https://cardle.lk"
 // Cardle only ever serves the "lk" region — "/" itself just 307-redirects to
@@ -104,6 +105,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })),
   ]
 
+  const blogPages: MetadataRoute.Sitemap = [
+    { url: `${REGION_URL}/blog`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.6 },
+    ...POSTS.map((p) => ({
+      url: `${REGION_URL}/blog/${p.slug}`,
+      lastModified: new Date(p.updated),
+      changeFrequency: "monthly" as const,
+      priority: 0.6,
+    })),
+  ]
+
   const collectionPages: MetadataRoute.Sitemap = collections
     .filter((c) => !!c.handle && c.handle !== "uncategorized")
     .map((collection) => ({
@@ -138,5 +149,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.9,
     }))
 
-  return [...staticPages, ...categoryPages, ...collectionPages, ...productPages]
+  return [...staticPages, ...categoryPages, ...collectionPages, ...productPages, ...blogPages]
 }
