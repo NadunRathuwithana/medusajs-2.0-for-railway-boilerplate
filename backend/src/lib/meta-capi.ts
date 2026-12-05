@@ -28,7 +28,14 @@ function toE164LK(raw: string): string {
 
 function hashPII(value: string | undefined | null, dataType: string): string | undefined {
   if (!value) return undefined
-  return paramBuilder.getNormalizedAndHashedPII(value, dataType) ?? undefined
+  const hashed = paramBuilder.getNormalizedAndHashedPII(value, dataType)
+  if (!hashed) return undefined
+  // The param builder returns "<sha256>.<appendix>" (e.g. "ab12….AQQCAQMB").
+  // facebook-nodejs-business-sdk only recognises a bare 64-char hex string as
+  // already hashed; with the appendix it treats the value as a raw email and
+  // throws "Invalid email format", so every Purchase with an email failed and
+  // never reached Meta. Send the bare hash.
+  return hashed.split(".")[0]
 }
 
 export const sendPurchaseEvent = async (order: any) => {
