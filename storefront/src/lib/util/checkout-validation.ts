@@ -13,7 +13,10 @@ export function cleanPhone(val: string): string {
   if (!val) return ""
   const hasLeadingPlus = val.trim().startsWith("+")
   const digitsOnly = val.replace(/\D/g, "")
-  return hasLeadingPlus ? `+${digitsOnly}` : digitsOnly
+  if (hasLeadingPlus) return `+${digitsOnly}`
+  // 9-digit mobile typed without the leading 0 (771234567) -> 0771234567
+  if (/^7\d{8}$/.test(digitsOnly)) return `0${digitsOnly}`
+  return digitsOnly
 }
 
 export function isValidPhone(phone?: string | null): boolean {
