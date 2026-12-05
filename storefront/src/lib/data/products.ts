@@ -4,6 +4,7 @@ import { cache } from "react"
 import { getRegion } from "./regions"
 import { SortOptions } from "@modules/store/components/refinement-list/sort-products"
 import { sortProducts } from "@lib/util/sort-products"
+import { slimProduct, slimProducts } from "@lib/util/slim-product"
 import { withRetry, nextFetchOptions } from "@lib/util/with-retry"
 
 // Ranked most-sold-first, backed by real order data (see
@@ -54,7 +55,7 @@ export const getProductsById = cache(async function ({
         nextFetchOptions(["products"], PRODUCTS_REVALIDATE_SECONDS)
       )
       .then(({ products }) => {
-        return products
+        return slimProducts(products)
       })
   )
 })
@@ -78,7 +79,7 @@ export const getProductByHandle = cache(async function (
         const p: any = products[0]
         // Internal products (e.g. the packing line) are not shoppable pages.
         if (p?.metadata?.internal || p?.handle === "internal-packing") return undefined
-        return p
+        return p ? slimProduct(p) : p
       })
   )
 })
@@ -121,7 +122,7 @@ export const getProductsList = cache(async function ({
       )
       .then(({ products: all, count }) => {
         // The hidden "Packing" product (used to charge packing upgrades) is never listed.
-        const products = all.filter((p) => !(p.metadata as any)?.internal)
+        const products = slimProducts(all.filter((p) => !(p.metadata as any)?.internal))
         const nextPage = count > offset + limit ? pageParam + 1 : null
 
         return {

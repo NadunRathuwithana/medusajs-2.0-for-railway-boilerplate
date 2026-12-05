@@ -31,6 +31,11 @@ const nextConfig = {
   reactStrictMode: true,
   // Smaller responses: gzip on (default), no X-Powered-By header.
   poweredByHeader: false,
+  // Next 15 streams generateMetadata output into <body> for most user agents,
+  // so product/category/blog pages shipped without <title>/<meta
+  // name="description"> in <head> (seen live, even for Googlebot). Treat every
+  // client as "HTML-limited" so metadata is always rendered in <head>.
+  htmlLimitedBots: /.*/,
   experimental: {
     // Only bundle the @medusajs/ui / icons components a page actually uses,
     // instead of the whole library (it was one ~640KB chunk on mobile).
