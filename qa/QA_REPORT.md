@@ -60,6 +60,7 @@ Notes on the brief: live now runs v2, so fixes go on `live-fixes`, not `contabo`
 |---|---|---|---|
 | 2026-12-05 ~05:45 | backend-prod | 6651815 | health 200, feeds OK |
 | 2026-12-05 ~05:45 | storefront-prod | 6651815 | CHK-01 9/9, Chromium regression 63/65 (2 = open A11Y-01, CHK-03) |
+| 2026-12-05 ~06:45 | both | 99ef474 | CHK-03 (5/5 phone cases), COPY-01, SEC-01/04 (CSP header), SEC-02 (api robots.txt), SEO-01 (sitemap 30 URLs, footer) verified; CHK-01 still passes; health + feeds 200 |
 
 ## Decisions (answered)
 QA product: fix feeds first, then an internal QA product (done: feed fix live). Server-side analytics: log for filtering.
@@ -80,3 +81,11 @@ QA product: fix feeds first, then an internal QA product (done: feed fix live). 
 
 ## Final verdict
 Pending section 3. CHK-01 is live, so checkout is safe for paid traffic from a form-entry standpoint; payment flows are verified in section 3.
+
+
+## Status updates (2026-12-05 06:50)
+- Fixed and live in 99ef474: CHK-03 (f03491a), COPY-01 (019dd8c), SEC-01 + SEC-04 (94ea9ee), SEC-02 (c0ead95), SEO-01 (99ef474).
+- Skipped by decision: INV-01, REG-01. Note for REG-01: no domain is proxied by Cloudflare (all resolve straight to the VPS).
+- SEC-03: left for Nadun (needs a password on api-dev /app, or the dev admin turned off).
+- Search: out of scope (not launched).
+- Still open: CHK-04 (verify in section 3), A11Y-01, CHK-02, TRK-01.
