@@ -1,6 +1,6 @@
 # Cardle live QA report
 
-Target: https://cardle.lk and https://api.cardle.lk, both on commit 05c81d1 (v2).
+Target: https://cardle.lk and https://api.cardle.lk. Live since 2026-12-05 ~05:45 on commit 6651815 (`live-fixes`); before that 05c81d1 (v2).
 Fix branch: `live-fixes` (from 05c81d1). Nothing deployed by QA.
 Started 2026-12-05 (Asia/Colombo). Suite: `qa/e2e` (Playwright 1.56, read-only by default, analytics hosts blocked).
 
@@ -22,13 +22,14 @@ Notes on the brief: live now runs v2, so fixes go on `live-fixes`, not `contabo`
 
 | ID | Sev | Area | URL | Finding | Expected vs actual | Status |
 |---|---|---|---|---|---|---|
-| CHK-01 | P0 | Checkout | /lk/checkout | Delivery auto-select refreshes the cart ~2-3 s after load; the address form then re-copies `cart.shipping_address` (still empty) over what the customer typed. Autofill-style fill right after load lost 6 of 7 fields on live. Customer sees "Please complete your contact and address details". Repro: add any bag, open checkout, fill all fields within 2 s, wait 8 s. | Expected: typed values kept. Actual: wiped. | Fixed in `9a44ffb` (live-fixes), verified on local prod build (unpatched 1/3 runs lost data, patched 0/6). Awaiting deploy of storefront-prod |
+| CHK-01 | P0 | Checkout | /lk/checkout | Delivery auto-select refreshes the cart ~2-3 s after load; the address form then re-copies `cart.shipping_address` (still empty) over what the customer typed. Autofill-style fill right after load lost 6 of 7 fields on live. Customer sees "Please complete your contact and address details". Repro: add any bag, open checkout, fill all fields within 2 s, wait 8 s. | Expected: typed values kept. Actual: wiped. | Fixed in `9a44ffb`, deployed in 6651815. Live: 9/9 passes (3 runs x Chromium, Firefox, WebKit). Closed |
 | CHK-04 | P2 | Checkout / payment | /lk/checkout | Card discount appears ~2 s after choosing Card and takes 3-7 s to clear after switching to COD (Chromium and Firefox). During that window the summary shows the card discount on a COD cart. Backend guard (complete-cart-guards) should reject such an order; to be confirmed with a real COD order in section 3. | Expected: discount removed before COD can be placed (or Place Order disabled while it syncs). | open, verify in section 3 |
 | INV-01 | P2 | Inventory (admin data) | admin | 32 of 41 variants have `manage_inventory=false` + backorder allowed, so any quantity can be ordered (cart accepted 13 x Horizon Green). Of the 9 tracked variants, 7 are out of stock. | Decision: intentional (made to order)? If not, enable inventory per variant. Section 3 stock checks only apply to tracked variants. | open, needs decision |
 | REG-01 | P2 | Region | / | Country routing reads `x-vercel-ip-country` (middleware.ts:91); Cloudflare sends `cf-ipcountry`. Every country lands on /lk (verified LK/GB/US/AU/unknown, /gb /us /au /xx all 308 to /lk). Only an LKR region exists, so matrix #8 (intl card) is not testable. | Fine while LK-only. Needs a decision before selling abroad. | open, needs decision |
 | A11Y-01 | P2 | Accessibility | /lk/products/* | PDP fullscreen gallery ("View fullscreen") is not a dialog: no role=dialog / aria-modal, close button has no accessible name, focus not trapped (Tab leaves it). Esc does close it. | Expected: dialog semantics + focus trap. | open |
 | SEC-03 | P2 | Security / dev | https://api-dev.cardle.lk/app | Dev admin login is public (dev storefront is behind basic auth, dev API is not). Not linked from live. | Expected: dev not public. | open |
-| SRCH-01 | P3 | Search | /lk/results/tote | Search returns 0 for every query. Storefront queries `meilisearch-uat.up.railway.app` (dead, 404 "Application not found"); the VPS Meilisearch (`meili-dev`) has no product index for live. Search entry is hidden in the nav on live (NEXT_PUBLIC_FEATURE_SEARCH_ENABLED unset), so customers can only reach it by URL. | Logged only. Fix when search is turned on (point at a live index or fall back to Medusa `q` search). | open |
+| FEED-01 | P3 | Feeds | /feed/meta-catalog.xml, /feed/google-merchant.xml | Feeds included products with metadata.internal (packing line, QA items). | Fixed in 6651815, deployed. Live: 13 products / 39 items, no internal items (Heritage and Cardle Cloud omitted by design: every variant out of stock). | Closed |
+| SRCH-01 | P3 | Search | /lk/results/tote | Out of scope (search not launched; search tests removed). Search returns 0 for every query. Storefront queries `meilisearch-uat.up.railway.app` (dead, 404 "Application not found"); the VPS Meilisearch (`meili-dev`) has no product index for live. Search entry is hidden in the nav on live (NEXT_PUBLIC_FEATURE_SEARCH_ENABLED unset), so customers can only reach it by URL. | Logged only. Fix when search is turned on (point at a live index or fall back to Medusa `q` search). | open |
 | SEC-01 | P3 | CSP | all pages | CSP (report-only) `connect-src` still lists the Railway Meilisearch host. | Remove with SRCH-01. | open |
 | CHK-02 | P3 | Checkout / money | /lk/checkout | Card 5% discount produces fractional rupees (Rs 99.60 on Rs 1,992; totals like Rs 15,012.20). | Expected: whole rupees (round discount). | open |
 | CHK-03 | P3 | Checkout | /lk/checkout | 9-digit mobile without leading 0 (771234567) rejected; 0771234567 and +94771234567 accepted, 12345 and letters rejected. | Could accept and normalise to 077... | open |
@@ -54,7 +55,16 @@ Notes on the brief: live now runs v2, so fixes go on `live-fixes`, not `contabo`
 - Security (curl): HSTS, X-Frame-Options, nosniff, Referrer-Policy present (CSP report-only). CORS allows only https://cardle.lk. Publishable key on /admin/orders = 401. No stack traces in errors. No public source maps. Unknown pages 404. robots.txt blocks cart/checkout/account/search/order/admin. sitemap: 31 URLs, no dev hosts. dev.cardle.lk behind basic auth, not linked from live.
 - No QA traffic caused 429 or 5xx on the backend (checked logs).
 
-## Decisions needed before section 3
+## Deploy log
+| When | App | Commit | Verified |
+|---|---|---|---|
+| 2026-12-05 ~05:45 | backend-prod | 6651815 | health 200, feeds OK |
+| 2026-12-05 ~05:45 | storefront-prod | 6651815 | CHK-01 9/9, Chromium regression 63/65 (2 = open A11Y-01, CHK-03) |
+
+## Decisions (answered)
+QA product: fix feeds first, then an internal QA product (done: feed fix live). Server-side analytics: log for filtering.
+
+## Decisions needed before section 3 (original notes)
 1. QA product hiding (brief: ask if it can't be hidden cleanly). It can't today: `metadata.internal` hides a product from listings and sitemap but also 404s its PDP, and the Meta/Google Merchant feeds do not filter it, so it would reach your ad catalogs. Options in chat.
 2. Server-side analytics: browser Pixel/GA4 can be intercepted in tests (counted, never sent). Server-side Meta CAPI and GA4 Measurement Protocol purchases will still send for test orders unless META_TEST_EVENT_CODE is set (backend-wide).
 
@@ -69,4 +79,4 @@ Notes on the brief: live now runs v2, so fixes go on `live-fixes`, not `contabo`
 - Read-only runs created only abandoned carts (no orders).
 
 ## Final verdict
-Pending. Do not push paid traffic until CHK-01 is deployed.
+Pending section 3. CHK-01 is live, so checkout is safe for paid traffic from a form-entry standpoint; payment flows are verified in section 3.
