@@ -206,7 +206,7 @@ export default async function Footer() {
               </h4>
               <ul className="flex flex-col gap-3 text-[13px] text-gray-400 font-medium">
                 {collections && collections.length > 0 ? (
-                  collections.slice(0, 5).map((c) => (
+                  collections.filter((c) => c.handle !== "uncategorized").slice(0, 5).map((c) => (
                     <li key={c.id}>
                       <LocalizedClientLink
                         href={`/collections/${c.handle}`}

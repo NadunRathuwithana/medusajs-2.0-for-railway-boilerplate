@@ -103,7 +103,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ]
 
   const collectionPages: MetadataRoute.Sitemap = collections
-    .filter((c) => !!c.handle)
+    .filter((c) => !!c.handle && c.handle !== "uncategorized")
     .map((collection) => ({
       url: `${REGION_URL}/collections/${collection.handle}`,
       lastModified: collection.updated_at ? new Date(collection.updated_at) : new Date(),
