@@ -6,7 +6,8 @@ checkEnvVariables()
  * @type {import('next').NextConfig}
  */
 const backendHost = process.env.NEXT_PUBLIC_MEDUSA_BACKEND_URL || "https://api.cardle.lk"
-const searchHost = process.env.NEXT_PUBLIC_SEARCH_ENDPOINT || ""
+// Search isn't launched: only allow its host when the feature is on.
+const searchHost = process.env.NEXT_PUBLIC_FEATURE_SEARCH_ENABLED ? process.env.NEXT_PUBLIC_SEARCH_ENDPOINT || "" : ""
 
 // Report-only: browsers log violations to the console but block nothing.
 // Review the console on dev.cardle.lk across browse, cart and checkout, add any
@@ -17,7 +18,7 @@ const cspReportOnly = [
   "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://connect.facebook.net https://www.googletagmanager.com https://js.stripe.com",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' data: https://fonts.gstatic.com",
-  `img-src 'self' data: blob: https://media.cardle.lk https://www.facebook.com https://www.google-analytics.com https://www.googletagmanager.com ${backendHost}`,
+  `img-src 'self' data: blob: https://media.cardle.lk https://images.unsplash.com https://www.facebook.com https://www.google-analytics.com https://www.googletagmanager.com ${backendHost}`,
   `connect-src 'self' ${backendHost} ${searchHost} https://www.facebook.com https://connect.facebook.net https://www.google-analytics.com https://*.google-analytics.com https://api.stripe.com`,
   "frame-src 'self' https://js.stripe.com https://hooks.stripe.com https://www.facebook.com",
   "object-src 'none'",
