@@ -19,7 +19,7 @@ const cspReportOnly = [
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' data: https://fonts.gstatic.com",
   `img-src 'self' data: blob: https://media.cardle.lk https://images.unsplash.com https://www.facebook.com https://www.google-analytics.com https://www.googletagmanager.com ${backendHost}`,
-  `connect-src 'self' ${backendHost} ${searchHost} https://www.facebook.com https://connect.facebook.net https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://api.stripe.com`,
+  `connect-src 'self' ${backendHost} ${searchHost} https://www.facebook.com https://connect.facebook.net https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://stats.g.doubleclick.net https://api.stripe.com`,
   "frame-src 'self' https://js.stripe.com https://hooks.stripe.com https://www.facebook.com",
   "object-src 'none'",
   "base-uri 'self'",

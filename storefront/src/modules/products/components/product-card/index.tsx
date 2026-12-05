@@ -253,7 +253,7 @@ export default function ProductCard({
           {cheapestPrice ? (
             <>
               {showDiscount && (
-                <span className="text-xs font-medium text-gray-400 line-through leading-none">
+                <span className="text-xs font-medium text-gray-600 line-through leading-none">
                   {displayOriginalPrice}
                 </span>
               )}
@@ -285,7 +285,7 @@ export default function ProductCard({
           ) : (
             <button
               disabled
-              className="w-full lg:w-auto bg-zinc-100 text-zinc-400 border border-zinc-200 px-4 sm:px-6 py-2.5 rounded-full text-xs font-bold tracking-widest capitalize cursor-not-allowed select-none whitespace-nowrap"
+              className="w-full lg:w-auto bg-zinc-100 text-zinc-500 border border-zinc-200 px-4 sm:px-6 py-2.5 rounded-full text-xs font-bold tracking-widest capitalize cursor-not-allowed select-none whitespace-nowrap"
             >
               Unavailable
             </button>

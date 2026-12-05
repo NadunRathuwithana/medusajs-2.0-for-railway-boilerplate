@@ -212,11 +212,17 @@ const HeroCarousel = ({ slides: SLIDES = DEFAULT_SLIDES }: { slides?: Slide[] })
               onClick={() => goTo(i)}
               aria-label={`Go to slide ${i + 1}`}
               aria-current={i === index}
-              className={clx(
-                "tap h-1.5 rounded-full transition-all duration-300",
-                i === index ? "w-6 bg-white" : "w-1.5 bg-white/50 hover:bg-white/75"
-              )}
-            />
+              // 24px-tall invisible hit area (tap-target guideline); the visible
+              // dot inside is unchanged, and -mx-1 cancels the extra padding.
+              className="tap group/dot -mx-1 flex h-6 items-center px-1"
+            >
+              <span
+                className={clx(
+                  "block h-1.5 rounded-full transition-all duration-300",
+                  i === index ? "w-6 bg-white" : "w-1.5 bg-white/50 group-hover/dot:bg-white/75"
+                )}
+              />
+            </button>
           ))}
         </div>
       )}

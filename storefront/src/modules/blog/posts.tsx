@@ -1,10 +1,10 @@
 import { ReactNode } from "react"
 import BagTable, { byType } from "@modules/blog/components/bag-table"
-import { FaqItem, L, P, Section, UL } from "@modules/blog/components/prose"
+import { Compare, FaqItem, L, Note, P, Section, Steps, UL } from "@modules/blog/components/prose"
 
 // Blog posts. Facts about Cardle (delivery, returns, care, materials) must
 // match the policy pages: /shipping, /returns, /faq. Prices and sizes are
-// never typed here; BagTable reads them live from the catalog.
+// never typed here; BagTable and ShopStrip read them live from the catalog.
 
 export type BlogPost = {
   slug: string
@@ -12,16 +12,27 @@ export type BlogPost = {
   /** <title> tag, max ~60 chars */
   seoTitle: string
   description: string
+  category: "Buying guide" | "Care" | "Style"
   published: string
   updated: string
   readMinutes: number
   keywords: string[]
+  /** Product photo used as the cover: product handle + gallery index. */
+  cover: { handle: string; image: number }
+  /** "In short" box at the top of the post. */
+  summary: string[]
+  /** "Shop the guide" strip under the post. */
+  shop: { noun?: string; title: string; href: string; cta: string }
   faq: FaqItem[]
   Body: (props: { countryCode: string }) => ReactNode
 }
 
 const DELIVERY =
   "Cardle delivers island-wide in Sri Lanka for LKR 500, usually within 3–10 working days."
+
+const B = ({ children }: { children: ReactNode }) => (
+  <strong className="font-semibold text-[#111111]">{children}</strong>
+)
 
 export const POSTS: BlogPost[] = [
   {
@@ -30,10 +41,18 @@ export const POSTS: BlogPost[] = [
     seoTitle: "Tote Bag Prices in Sri Lanka (2026 Guide) | Cardle",
     description:
       "How much does a good tote bag cost in Sri Lanka? What changes the price, what to check before you buy, and live prices for every Cardle bag.",
+    category: "Buying guide",
     published: "2026-12-05",
     updated: "2026-12-05",
     readMinutes: 5,
     keywords: ["tote bag price in sri lanka", "tote bags sri lanka", "canvas tote bag price"],
+    cover: { handle: "horizon-tote", image: 3 },
+    summary: [
+      "Price follows fabric weight, stitching and pockets far more than the logo.",
+      "Check size in inches, strap drop and how the handles are fixed before you buy.",
+      "Every Cardle price below is read live from the store.",
+    ],
+    shop: { title: "Tote bags", href: "/categories/tote-bags", cta: "Shop all totes", noun: "Tote Bag" },
     faq: [
       {
         q: "How much is a canvas tote bag in Sri Lanka?",
@@ -58,11 +77,11 @@ export const POSTS: BlogPost[] = [
         <Section title="What changes the price of a tote bag">
           <UL
             items={[
-              <><strong>Fabric weight.</strong> Thin cotton feels soft in the shop but sags and wears through at the corners. Heavier cotton canvas holds its shape and survives daily use.</>,
-              <><strong>Handles and stitching.</strong> Handles that are box-stitched or reinforced where they meet the bag are what stop a tote tearing when it is full.</>,
-              <><strong>Pockets, zips and lining.</strong> Every extra pocket or closure is more cutting and sewing time.</>,
-              <><strong>Made to order vs mass produced.</strong> Small-batch, handmade bags cost more per piece than factory runs, but you are not paying for unsold stock.</>,
-              <><strong>Imported vs local.</strong> Branded totes bought through global shopping sites often end up costing far more once international shipping and import charges are added.</>,
+              <><B>Fabric weight.</B> Thin cotton feels soft in the shop but sags and wears through at the corners. Heavier cotton canvas holds its shape and survives daily use.</>,
+              <><B>Handles and stitching.</B> Handles that are box-stitched or reinforced where they meet the bag are what stop a tote tearing when it is full.</>,
+              <><B>Pockets, zips and lining.</B> Every extra pocket or closure is more cutting and sewing time.</>,
+              <><B>Made to order vs mass produced.</B> Small-batch, handmade bags cost more per piece than factory runs, but you are not paying for unsold stock.</>,
+              <><B>Imported vs local.</B> Branded totes bought through global shopping sites often end up costing far more once international shipping and import charges are added.</>,
             ]}
           />
         </Section>
@@ -71,10 +90,10 @@ export const POSTS: BlogPost[] = [
             Every Cardle bag is handmade in Sri Lanka from cotton canvas or textured fabrics. These
             prices come straight from the store, so they are always current.
           </P>
-          <BagTable countryCode={countryCode} caption="All Cardle bags, cheapest first (prices in LKR)" />
+          <BagTable countryCode={countryCode} caption="All Cardle bags, cheapest first. Prices in LKR, updated automatically." />
         </Section>
         <Section title="What to check before you buy any tote">
-          <UL
+          <Steps
             items={[
               "The size in inches or centimetres, not just 'large' or 'medium'.",
               "Strap drop: how far the handle hangs. Around 10 inches or more fits over the shoulder comfortably.",
@@ -83,10 +102,10 @@ export const POSTS: BlogPost[] = [
               "The return or exchange policy, in case the size is not right.",
             ]}
           />
-          <P>
-            Not sure which size you need? Read our <L href="/blog/how-to-choose-a-tote-bag">tote bag size guide</L>,
-            or go straight to the <L href="/categories/tote-bags">tote bag collection</L>.
-          </P>
+          <Note title="Not sure about size?">
+            Read our <L href="/blog/how-to-choose-a-tote-bag">tote bag size guide</L>, or go straight
+            to the <L href="/categories/tote-bags">tote bag collection</L>.
+          </Note>
         </Section>
         <Section title="Delivery and payment">
           <P>
@@ -103,10 +122,18 @@ export const POSTS: BlogPost[] = [
     seoTitle: "How to Choose a Tote Bag: Size & Fabric Guide | Cardle",
     description:
       "A simple guide to picking the right tote bag: what size fits a laptop or books, canvas vs corduroy vs bouclé, strap length and pockets.",
+    category: "Buying guide",
     published: "2026-12-05",
     updated: "2026-12-05",
     readMinutes: 5,
     keywords: ["tote bag size guide", "best tote bag for work", "canvas tote bag sri lanka"],
+    cover: { handle: "ridge-tote", image: 0 },
+    summary: [
+      "Start with what you carry: essentials, a laptop, or the weekly shop.",
+      "Canvas is the all-rounder; corduroy and bouclé are softer and dressier.",
+      "For shoulder carry, look for a strap drop of about 10 inches or more.",
+    ],
+    shop: { title: "Tote bags", href: "/categories/tote-bags", cta: "Shop all totes", noun: "Tote Bag" },
     faq: [
       {
         q: "What size tote bag fits a laptop?",
@@ -127,33 +154,35 @@ export const POSTS: BlogPost[] = [
           A tote looks simple, but the wrong one ends up in a cupboard. Here is how to pick one you
           will actually carry every day, whether that is to work, uni or the market.
         </P>
-        <Section title="1. Start with what goes inside">
+        <Section title="Start with what goes inside">
           <UL
             items={[
-              <><strong>Phone, wallet, keys, water bottle:</strong> a compact tote around 13 x 13 inches is plenty.</>,
-              <><strong>Laptop, notebooks, lunch box:</strong> go for 15 inches wide or more, and measure your laptop sleeve first.</>,
-              <><strong>Groceries or a beach day:</strong> pick the widest base you can find so things stand upright.</>,
+              <><B>Phone, wallet, keys, water bottle:</B> a compact tote around 13 × 13 inches is plenty.</>,
+              <><B>Laptop, notebooks, lunch box:</B> go for 15 inches wide or more, and measure your laptop sleeve first.</>,
+              <><B>Groceries or a beach day:</B> pick the widest base you can find so things stand upright.</>,
             ]}
           />
         </Section>
-        <Section title="2. Pick the fabric">
+        <Section title="Pick the fabric">
           <UL
             items={[
-              <><strong>Cotton canvas:</strong> the classic. Strong, structured and gets better with use. Best all-rounder.</>,
-              <><strong>Corduroy:</strong> soft ribbed texture with a more casual, cosy look.</>,
-              <><strong>Bouclé:</strong> looped, textured fabric that feels soft and looks dressier.</>,
+              <><B>Cotton canvas:</B> the classic. Strong, structured and gets better with use. Best all-rounder.</>,
+              <><B>Corduroy:</B> soft ribbed texture with a more casual, cosy look.</>,
+              <><B>Bouclé:</B> looped, textured fabric that feels soft and looks dressier.</>,
             ]}
           />
         </Section>
-        <Section title="3. Check the straps">
+        <Section title="Check the straps">
           <P>
             Shoulder carry needs a longer strap drop, roughly 10 inches or more. If you want to wear it
-            across your body, look for an adjustable strap instead. Cardle lists the strap length in the
-            "Description &amp; Fit" section of each product page.
+            across your body, look for an adjustable strap instead.
           </P>
+          <Note title="Where to find it">
+            Cardle lists the strap length in the &quot;Description &amp; Fit&quot; section of each product page.
+          </Note>
         </Section>
-        <Section title="4. Compare the sizes">
-          <BagTable countryCode={countryCode} filter={byType("Tote Bag")} caption="Cardle tote bags with live sizes and prices" />
+        <Section title="Compare the sizes">
+          <BagTable countryCode={countryCode} filter={byType("Tote Bag")} caption="Cardle tote bags with live sizes and prices." />
           <P>
             Want something hands-free instead? See <L href="/blog/crossbody-vs-tote-bag">crossbody vs tote</L>.
           </P>
@@ -167,10 +196,18 @@ export const POSTS: BlogPost[] = [
     seoTitle: "How to Clean a Canvas Tote Bag (Without Ruining It) | Cardle",
     description:
       "Keep your canvas tote looking new: how to spot-clean it, why not to machine wash it, how to dry it and how to store it in Sri Lanka's humidity.",
+    category: "Care",
     published: "2026-12-05",
     updated: "2026-12-05",
     readMinutes: 3,
     keywords: ["how to clean canvas tote bag", "canvas bag care", "tote bag washing"],
+    cover: { handle: "essential-tote", image: 7 },
+    summary: [
+      "Brush off dry dirt, then spot-clean with a damp cloth.",
+      "No machine washing, tumble drying, soaking or bleach.",
+      "Dry fully in the shade before storing; humidity is the enemy.",
+    ],
+    shop: { title: "Everyday totes", href: "/categories/tote-bags", cta: "Shop all totes", noun: "Tote Bag" },
     faq: [
       {
         q: "Can I put a canvas tote bag in the washing machine?",
@@ -188,7 +225,7 @@ export const POSTS: BlogPost[] = [
           advice we give for every Cardle bag.
         </P>
         <Section title="Everyday cleaning">
-          <UL
+          <Steps
             items={[
               "Shake out crumbs and sand, then brush off dry dirt with a soft brush.",
               "Wipe marks with a damp cloth. Work from the outside of the stain inwards.",
@@ -196,14 +233,26 @@ export const POSTS: BlogPost[] = [
             ]}
           />
         </Section>
-        <Section title="What not to do">
-          <UL
-            items={[
-              "Do not machine wash or tumble dry.",
-              "Do not soak the whole bag.",
-              "Do not use bleach or strong stain removers.",
-              "Do not leave it in strong direct sunlight for long periods.",
-            ]}
+        <Section title="Do and don't">
+          <Compare
+            left={{
+              title: "Do",
+              points: [
+                "Spot-clean with a damp cloth",
+                "Use a drop of mild soap for stubborn marks",
+                "Air dry in the shade, stuffed with a towel",
+                "Store somewhere dry and airy",
+              ],
+            }}
+            right={{
+              title: "Don't",
+              points: [
+                "Machine wash or tumble dry",
+                "Soak the whole bag",
+                "Use bleach or strong stain removers",
+                "Leave it in strong sun for long periods",
+              ],
+            }}
           />
         </Section>
         <Section title="Drying and storing in a humid climate">
@@ -212,9 +261,9 @@ export const POSTS: BlogPost[] = [
             stuffed with a towel or paper so it keeps its shape. Store it somewhere dry, not in a sealed
             plastic bag.
           </P>
-          <P>
-            More questions? Our <L href="/faq">FAQ</L> covers care, delivery and returns.
-          </P>
+          <Note title="More questions?">
+            Our <L href="/faq">FAQ</L> covers care, delivery and returns.
+          </Note>
         </Section>
       </>
     ),
@@ -225,10 +274,18 @@ export const POSTS: BlogPost[] = [
     seoTitle: "Duffel Bag Guide Sri Lanka: Travel & Gym Bags | Cardle",
     description:
       "Duffel bag or backpack for a weekend trip? What size to get, what to look for in a gym or travel duffel, and Cardle's canvas duffels with live sizes.",
+    category: "Buying guide",
     published: "2026-12-05",
     updated: "2026-12-05",
     readMinutes: 4,
     keywords: ["duffel bag sri lanka", "travel bag sri lanka", "gym bag", "weekender bag"],
+    cover: { handle: "cardle-voyage", image: 3 },
+    summary: [
+      "A duffel is the fastest bag to pack for one to three nights or the gym.",
+      "Look for a wide zip, handles stitched round the body and an outer pocket.",
+      "Cardle's canvas duffels are listed below with live sizes and prices.",
+    ],
+    shop: { title: "Duffel bags", href: "/categories/duffel-bags", cta: "Shop all duffels", noun: "Duffel Bag" },
     faq: [
       {
         q: "What size duffel bag do I need for a weekend?",
@@ -248,14 +305,14 @@ export const POSTS: BlogPost[] = [
         <Section title="Duffel vs backpack vs suitcase">
           <UL
             items={[
-              <><strong>Duffel:</strong> fastest to pack, fits easily on buses, trains and in a car boot. Best for one to three nights and the gym.</>,
-              <><strong>Backpack:</strong> better if you will walk a lot with it on your back all day.</>,
-              <><strong>Suitcase:</strong> for longer trips and flights where wheels matter.</>,
+              <><B>Duffel:</B> fastest to pack, fits easily on buses, trains and in a car boot. Best for one to three nights and the gym.</>,
+              <><B>Backpack:</B> better if you will walk a lot with it on your back all day.</>,
+              <><B>Suitcase:</B> for longer trips and flights where wheels matter.</>,
             ]}
           />
         </Section>
         <Section title="What to look for">
-          <UL
+          <Steps
             items={[
               "A wide zip opening so you can see everything inside.",
               "Handles stitched all the way around the body, not just at the top.",
@@ -269,10 +326,8 @@ export const POSTS: BlogPost[] = [
             Our duffels are handmade from cotton canvas with reinforced stitching. Sizes and prices
             below are live from the store.
           </P>
-          <BagTable countryCode={countryCode} filter={byType("Duffel Bag")} caption="Cardle duffel bags" />
-          <P>
-            See the full <L href="/categories/duffel-bags">duffel bag collection</L>. {DELIVERY}
-          </P>
+          <BagTable countryCode={countryCode} filter={byType("Duffel Bag")} caption="Cardle duffel bags, live sizes and prices." />
+          <Note title="Delivery">{DELIVERY}</Note>
         </Section>
       </>
     ),
@@ -283,10 +338,18 @@ export const POSTS: BlogPost[] = [
     seoTitle: "Crossbody Bag vs Tote Bag: Which to Choose? | Cardle",
     description:
       "Crossbody or tote? A quick comparison of comfort, security and capacity for city days, travel and work, plus Cardle's crossbody and tote bags.",
+    category: "Style",
     published: "2026-12-05",
     updated: "2026-12-05",
     readMinutes: 3,
     keywords: ["crossbody bags sri lanka", "crossbody bag vs tote", "sling bag"],
+    cover: { handle: "cardle-shift", image: 0 },
+    summary: [
+      "Crossbody for hands-free days with just the essentials.",
+      "Tote when you carry a laptop, books or shopping.",
+      "In busy places, a crossbody is harder to grab or open unnoticed.",
+    ],
+    shop: { title: "Crossbody bags", href: "/categories/crossbody-bags", cta: "Shop crossbody bags", noun: "Crossbody Bag" },
     faq: [
       {
         q: "Is a crossbody bag safer than a tote?",
@@ -299,26 +362,42 @@ export const POSTS: BlogPost[] = [
     ],
     Body: ({ countryCode }) => (
       <>
+        <P>
+          Both are everyday bags, but they solve different days. Here is the quick way to decide.
+        </P>
         <Section title="The short answer">
-          <UL
-            items={[
-              <><strong>Pick a crossbody</strong> when you want your hands free and only carry the essentials: phone, wallet, keys, sunglasses.</>,
-              <><strong>Pick a tote</strong> when you carry more: a laptop, books, a water bottle, shopping.</>,
-            ]}
+          <Compare
+            left={{
+              title: "Crossbody",
+              points: [
+                "Hands free, weight across your body",
+                "Sits in front of you in crowds",
+                "Phone, wallet, keys, sunglasses",
+                "Casual and travel-ready",
+              ],
+            }}
+            right={{
+              title: "Tote",
+              points: [
+                "Carries a laptop, books, a water bottle",
+                "Easy to drop things in and out",
+                "Open top, so keep valuables in a pocket",
+                "Relaxed or work-ready",
+              ],
+            }}
           />
         </Section>
         <Section title="Side by side">
           <UL
             items={[
-              "Comfort: a crossbody spreads weight across your body. A heavy tote on one shoulder gets tiring.",
-              "Security: a crossbody stays in front of you. A tote is open at the top.",
-              "Capacity: a tote wins easily.",
-              "Style: a tote reads relaxed or work-ready. A crossbody reads casual and travel-ready.",
+              <><B>Comfort:</B> a crossbody spreads weight across your body. A heavy tote on one shoulder gets tiring.</>,
+              <><B>Security:</B> a crossbody stays in front of you. A tote is open at the top.</>,
+              <><B>Capacity:</B> a tote wins easily.</>,
             ]}
           />
         </Section>
         <Section title="Cardle crossbody bags">
-          <BagTable countryCode={countryCode} filter={byType("Crossbody Bag")} caption="Cardle crossbody bags" />
+          <BagTable countryCode={countryCode} filter={byType("Crossbody Bag")} caption="Cardle crossbody bags, live sizes and prices." />
           <P>
             Browse all <L href="/categories/crossbody-bags">crossbody bags</L> or all <L href="/categories/tote-bags">tote bags</L>.
           </P>
@@ -332,10 +411,18 @@ export const POSTS: BlogPost[] = [
     seoTitle: "Canvas Tote Bags vs Plastic Bags: Why Switch? | Cardle",
     description:
       "Reusable cotton canvas tote bags vs plastic shopping bags: durability, cost over time and how to make the switch for groceries and daily errands.",
+    category: "Style",
     published: "2026-12-05",
     updated: "2026-12-05",
     readMinutes: 3,
     keywords: ["shopping bags", "cloth bags", "reusable bags sri lanka", "eco friendly bags"],
+    cover: { handle: "dune-tote", image: 2 },
+    summary: [
+      "A good canvas tote does a full grocery run without splitting.",
+      "One bag you keep using replaces a lot of single-use bags.",
+      "Keep one by the door and one in your work bag so the habit sticks.",
+    ],
+    shop: { title: "Tote bags", href: "/categories/tote-bags", cta: "Shop all totes", noun: "Tote Bag" },
     faq: [
       {
         q: "Are cloth bags better than plastic bags?",
@@ -353,27 +440,38 @@ export const POSTS: BlogPost[] = [
           years. Here is why it is worth making the switch.
         </P>
         <Section title="Why canvas">
-          <UL
-            items={[
-              "It is strong enough for a full grocery run and does not split at the handles.",
-              "It keeps its shape, so bottles and boxes stand upright.",
-              "It is made from cotton, a natural fibre.",
-              "One bag you like and keep using replaces a lot of single-use bags.",
-            ]}
+          <Compare
+            left={{
+              title: "Canvas tote",
+              points: [
+                "Strong enough for a full grocery run",
+                "Keeps its shape, so bottles stand upright",
+                "Natural cotton fibre",
+                "Lasts for years of daily use",
+              ],
+            }}
+            right={{
+              title: "Plastic bag",
+              points: [
+                "Splits at the handles when full",
+                "Folds over, things roll out",
+                "Single use for most people",
+                "Ends up in the bin or the drain",
+              ],
+            }}
           />
         </Section>
         <Section title="Making the habit stick">
-          <UL
+          <Steps
             items={[
               "Keep one tote in your work bag and one in the car or by the door.",
               "Pick a bag you actually like the look of. You will carry it more.",
               "Go for a size that fits your usual shop.",
             ]}
           />
-          <P>
-            Find one you like in the <L href="/categories/tote-bags">tote bag collection</L>, and see the{" "}
-            <L href="/blog/how-to-care-for-canvas-tote-bag">care guide</L> to keep it looking new.
-          </P>
+          <Note title="Keep it looking new">
+            See our <L href="/blog/how-to-care-for-canvas-tote-bag">canvas care guide</L>.
+          </Note>
         </Section>
       </>
     ),

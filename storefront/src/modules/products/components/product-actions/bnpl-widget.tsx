@@ -45,7 +45,7 @@ export default function BnplWidget({
         const logo = PROVIDER_LOGOS[key]
         return (
           <div key={key} className="flex flex-wrap items-center gap-1">
-            <span className="text-[#888888]">
+            <span className="text-gray-500">
               or 3 X <span className="font-bold">{installment}</span>
               {key === "mintpay" && MINTPAY_CASHBACK_PERCENT && ` or ${MINTPAY_CASHBACK_PERCENT}% cashback`} with
             </span>

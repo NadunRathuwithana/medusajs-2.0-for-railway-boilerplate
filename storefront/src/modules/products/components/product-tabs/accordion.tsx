@@ -55,14 +55,17 @@ const Item: React.FC<AccordionItemProps> = ({
       )}
     >
       {/* x@ts-expect-error */}
-      <AccordionPrimitive.Header className="px-1">
+      {/* Rendered as h2 (Radix defaults to h3): the product title is the
+          page's h1, so h3 here skipped a level. Looks identical. */}
+      <AccordionPrimitive.Header asChild>
+        <h2 className="px-1">
         <div className="flex flex-col">
           <div className="flex w-full items-center justify-between">
             <div className="flex items-center gap-4">
               <Text className="text-ui-fg-subtle text-sm">{title}</Text>
             </div>
             {/* x@ts-expect-error */}
-            <AccordionPrimitive.Trigger>
+            <AccordionPrimitive.Trigger aria-label={typeof title === "string" ? title : undefined}>
               {customTrigger || <MorphingTrigger />}
             </AccordionPrimitive.Trigger>
           </div>
@@ -72,6 +75,7 @@ const Item: React.FC<AccordionItemProps> = ({
             </Text>
           )}
         </div>
+        </h2>
       </AccordionPrimitive.Header>
       {/* x@ts-expect-error */}
       <AccordionPrimitive.Content

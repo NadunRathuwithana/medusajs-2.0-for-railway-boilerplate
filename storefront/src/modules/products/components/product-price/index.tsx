@@ -29,7 +29,7 @@ export default function ProductPrice({
       {hasDiscount && (
         <div className="flex items-center gap-2 mb-0.5">
           <span
-            className="line-through text-gray-400 font-medium text-xs sm:text-sm leading-none"
+            className="line-through text-gray-500 font-medium text-xs sm:text-sm leading-none"
             data-testid="original-product-price"
             data-value={selectedPrice.original_price_number}
           >

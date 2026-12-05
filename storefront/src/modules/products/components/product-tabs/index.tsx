@@ -115,37 +115,37 @@ const DescriptionTab = ({ product }: ProductTabsProps) => {
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-y-4 gap-x-4 text-sm">
             {width && (
               <div className="flex flex-col">
-                <span className="text-gray-400 font-medium text-xs">Width</span>
+                <span className="text-gray-500 font-medium text-xs">Width</span>
                 <span className="font-medium text-gray-900 mt-0.5">
                   {width} in{" "}
-                  <span className="text-gray-400 font-normal">(≈ {inchesToCm(width)} cm)</span>
+                  <span className="text-gray-500 font-normal">(≈ {inchesToCm(width)} cm)</span>
                 </span>
               </div>
             )}
             {height && (
               <div className="flex flex-col">
-                <span className="text-gray-400 font-medium text-xs">Height</span>
+                <span className="text-gray-500 font-medium text-xs">Height</span>
                 <span className="font-medium text-gray-900 mt-0.5">
                   {height} in{" "}
-                  <span className="text-gray-400 font-normal">(≈ {inchesToCm(height)} cm)</span>
+                  <span className="text-gray-500 font-normal">(≈ {inchesToCm(height)} cm)</span>
                 </span>
               </div>
             )}
             {length && (
               <div className="flex flex-col">
-                <span className="text-gray-400 font-medium text-xs">Depth</span>
+                <span className="text-gray-500 font-medium text-xs">Depth</span>
                 <span className="font-medium text-gray-900 mt-0.5">
                   {length} in{" "}
-                  <span className="text-gray-400 font-normal">(≈ {inchesToCm(length)} cm)</span>
+                  <span className="text-gray-500 font-normal">(≈ {inchesToCm(length)} cm)</span>
                 </span>
               </div>
             )}
             {hasStrapLength && (
               <div className="flex flex-col">
-                <span className="text-gray-400 font-medium text-xs">Strap Length</span>
+                <span className="text-gray-500 font-medium text-xs">Strap Length</span>
                 <span className="font-medium text-gray-900 mt-0.5">
                   {metadata.strap_length} in{" "}
-                  <span className="text-gray-400 font-normal">
+                  <span className="text-gray-500 font-normal">
                     (≈ {inchesToCm(Number(metadata.strap_length))} cm)
                   </span>
                 </span>
@@ -153,7 +153,7 @@ const DescriptionTab = ({ product }: ProductTabsProps) => {
             )}
             {weight && (
               <div className="flex flex-col">
-                <span className="text-gray-400 font-medium text-xs">Weight</span>
+                <span className="text-gray-500 font-medium text-xs">Weight</span>
                 <span className="font-medium text-gray-900 mt-0.5">{weight} g</span>
               </div>
             )}

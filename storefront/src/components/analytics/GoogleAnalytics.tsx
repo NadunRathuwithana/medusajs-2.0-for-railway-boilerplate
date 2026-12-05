@@ -31,8 +31,12 @@ export default function GoogleAnalytics() {
 
   return (
     <>
+      {/* The ~200 KB gtag library loads once the page is idle. The inline
+          bootstrap below still runs right away and defines gtag() as a
+          dataLayer queue, so every event fired before the library arrives
+          is kept and sent when it loads. */}
       <Script
-        strategy="afterInteractive"
+        strategy="lazyOnload"
         src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}
       />
       <Script

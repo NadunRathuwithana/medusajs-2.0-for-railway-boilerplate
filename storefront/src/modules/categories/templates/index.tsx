@@ -8,6 +8,7 @@ import SkeletonProductGrid from "@modules/skeletons/templates/skeleton-product-g
 import { SortOptions } from "@modules/store/components/refinement-list/sort-products"
 import SortDropdown from "@modules/store/components/sort-dropdown"
 import InfiniteProducts from "@modules/store/templates/infinite-products"
+import CategoryGuide from "@modules/categories/components/category-guide"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import { HttpTypes } from "@medusajs/types"
 
@@ -69,6 +70,7 @@ export default function CategoryTemplate({
           </Suspense>
         </div>
       </div>
+      <CategoryGuide handle={category.handle} countryCode={countryCode} />
     </div>
   )
 }

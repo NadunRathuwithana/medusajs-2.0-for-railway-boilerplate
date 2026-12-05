@@ -295,7 +295,7 @@ export default async function Footer() {
               </h2>
               <ul className="flex flex-col gap-3 text-[13px] text-gray-400 font-medium">
                 <li>
-                  <span className="text-gray-500">Email: </span>
+                  <span className="text-gray-400">Email: </span>
                   <ObfuscatedEmail
                     user="hello"
                     domain="cardle.lk"
@@ -303,7 +303,7 @@ export default async function Footer() {
                   />
                 </li>
                 <li>
-                  <span className="text-gray-500">Phone: </span>
+                  <span className="text-gray-400">Phone: </span>
                   <a
                     href="tel:+94779497859"
                     className="text-white hover:text-gray-300 transition-colors font-medium"
@@ -312,7 +312,7 @@ export default async function Footer() {
                   </a>
                 </li>
                 <li className="mt-4 pt-4 border-t border-zinc-900">
-                  <span className="block text-[11px] font-bold text-gray-500 tracking-wider capitalize mb-1">
+                  <span className="block text-[11px] font-bold text-gray-400 tracking-wider capitalize mb-1">
                     Office Hours
                   </span>
                   <span className="text-xs text-gray-400 block">
@@ -327,7 +327,7 @@ export default async function Footer() {
           </div>
 
           {/* Bottom Bar */}
-          <div className="border-t border-zinc-900 pt-6 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-gray-500">
+          <div className="border-t border-zinc-900 pt-6 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-gray-400">
             <p>© {new Date().getFullYear()} Cardle . All rights reserved.</p>
             <div className="flex flex-wrap items-center justify-center gap-4 md:gap-6 font-medium">
               <LocalizedClientLink
@@ -347,6 +347,12 @@ export default async function Footer() {
                 className="hover:text-white transition-colors"
               >
                 Return/ Refunds and Exchange Policy
+              </LocalizedClientLink>
+              <LocalizedClientLink
+                href="/refunds"
+                className="hover:text-white transition-colors"
+              >
+                Refund policy
               </LocalizedClientLink>
               <LocalizedClientLink
                 href="/shipping"
