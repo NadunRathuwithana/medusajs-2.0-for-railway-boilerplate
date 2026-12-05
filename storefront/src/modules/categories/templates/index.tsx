@@ -62,6 +62,8 @@ export default function CategoryTemplate({
         </div>
 
         <div className="w-full">
+          {/* Screen-reader heading so product card titles (h3) follow an h2. */}
+          <h2 className="sr-only">{category.name} products</h2>
           <Suspense key={`${sort}-${category.id}`} fallback={<SkeletonProductGrid />}>
             <InfiniteProducts sortBy={sort} countryCode={countryCode} categoryId={category.id} listName={category.name} />
           </Suspense>

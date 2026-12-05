@@ -42,6 +42,8 @@ const StoreTemplate = ({
 
         {/* Products Grid */}
         <div className="w-full">
+          {/* Screen-reader heading so product card titles (h3) follow an h2. */}
+          <h2 className="sr-only">All products</h2>
           <Suspense key={sort} fallback={<SkeletonProductGrid />}>
             <InfiniteProducts sortBy={sort} countryCode={countryCode} />
           </Suspense>

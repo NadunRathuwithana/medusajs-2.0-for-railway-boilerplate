@@ -58,9 +58,9 @@ const TrustSection = () => {
           {/* Customer Service */}
           <div className="flex flex-col items-center text-center px-4 md:px-8 pt-8 md:pt-0">
             <Headset className="w-6 h-6 mb-4 text-bold" strokeWidth={1.5} />
-            <h4 className="text-sm font-bold capitalize tracking-wider text-bold mb-2">
+            <h2 className="text-sm font-bold capitalize tracking-wider text-bold mb-2">
               Customer Care
-            </h4>
+            </h2>
             <p className="text-xs text-gray-500 font-medium leading-relaxed max-w-[280px]">
               Available 24/7 via live support or email to guide your everyday
               carry.
@@ -70,9 +70,9 @@ const TrustSection = () => {
           {/* Estimated Delivery */}
           <div className="flex flex-col items-center text-center px-4 md:px-8 pt-8 md:pt-0">
             <Package className="w-6 h-6 mb-4 text-bold" strokeWidth={1.5} />
-            <h4 className="text-sm font-bold capitalize tracking-wider text-bold mb-2">
+            <h2 className="text-sm font-bold capitalize tracking-wider text-bold mb-2">
               Fast Delivery
-            </h4>
+            </h2>
             <p className="text-xs text-gray-500 font-medium leading-relaxed max-w-[280px]">
               Standard delivery in 3-10 working days. Transparent shipping rates with no
               hidden fees.
@@ -82,9 +82,9 @@ const TrustSection = () => {
           {/* Secure Payment */}
           <div className="flex flex-col items-center text-center px-4 md:px-8 pt-8 md:pt-0">
             <ShieldCheck className="w-6 h-6 mb-4 text-bold" strokeWidth={1.5} />
-            <h4 className="text-sm font-bold capitalize tracking-wider text-bold mb-2">
+            <h2 className="text-sm font-bold capitalize tracking-wider text-bold mb-2">
               Flexible Payments
-            </h4>
+            </h2>
             <p className="text-xs text-gray-500 font-medium leading-relaxed max-w-[280px]">
               Secure processing for Visa, Mastercard, Koko Pay, Mint Pay & Cash on
               Delivery.
@@ -201,9 +201,9 @@ export default async function Footer() {
 
             {/* Shop Now */}
             <div className="flex flex-col">
-              <h4 className="text-xs font-bold tracking-[0.15em] text-gray-300 capitalize mb-4">
+              <h2 className="text-xs font-bold tracking-[0.15em] text-gray-300 capitalize mb-4">
                 Shop Collections
-              </h4>
+              </h2>
               <ul className="flex flex-col gap-3 text-[13px] text-gray-400 font-medium">
                 {collections && collections.length > 0 ? (
                   collections.filter((c) => c.handle !== "uncategorized").slice(0, 5).map((c) => (
@@ -249,9 +249,9 @@ export default async function Footer() {
 
             {/* Information */}
             <div className="flex flex-col">
-              <h4 className="text-xs font-bold tracking-[0.15em] text-gray-300 capitalize mb-4">
+              <h2 className="text-xs font-bold tracking-[0.15em] text-gray-300 capitalize mb-4">
                 Information
-              </h4>
+              </h2>
               <ul className="flex flex-col gap-3 text-[13px] text-gray-400 font-medium">
                 {/* <li>
                   <LocalizedClientLink
@@ -290,9 +290,9 @@ export default async function Footer() {
 
             {/* Contact Information */}
             <div className="flex flex-col">
-              <h4 className="text-xs font-bold tracking-[0.15em] text-gray-300 capitalize mb-4">
+              <h2 className="text-xs font-bold tracking-[0.15em] text-gray-300 capitalize mb-4">
                 Contact Information
-              </h4>
+              </h2>
               <ul className="flex flex-col gap-3 text-[13px] text-gray-400 font-medium">
                 <li>
                   <span className="text-gray-500">Email: </span>
