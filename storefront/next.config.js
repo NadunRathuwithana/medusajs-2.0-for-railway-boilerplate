@@ -19,7 +19,7 @@ const cspReportOnly = [
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' data: https://fonts.gstatic.com",
   `img-src 'self' data: blob: https://media.cardle.lk https://images.unsplash.com https://www.facebook.com https://www.google-analytics.com https://www.googletagmanager.com ${backendHost}`,
-  `connect-src 'self' ${backendHost} ${searchHost} https://www.facebook.com https://connect.facebook.net https://www.google-analytics.com https://*.google-analytics.com https://api.stripe.com`,
+  `connect-src 'self' ${backendHost} ${searchHost} https://www.facebook.com https://connect.facebook.net https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://api.stripe.com`,
   "frame-src 'self' https://js.stripe.com https://hooks.stripe.com https://www.facebook.com",
   "object-src 'none'",
   "base-uri 'self'",
@@ -29,6 +29,13 @@ const cspReportOnly = [
 
 const nextConfig = {
   reactStrictMode: true,
+  // Smaller responses: gzip on (default), no X-Powered-By header.
+  poweredByHeader: false,
+  experimental: {
+    // Only bundle the @medusajs/ui / icons components a page actually uses,
+    // instead of the whole library (it was one ~640KB chunk on mobile).
+    optimizePackageImports: ["@medusajs/ui", "@medusajs/icons"],
+  },
   eslint: {
     ignoreDuringBuilds: false,
   },
@@ -44,8 +51,10 @@ const nextConfig = {
     // was actually pointing at — flipping it on lets Next's built-in
     // optimizer do the resize/reformat work it was already set up for.
     formats: ["image/avif", "image/webp"],
-    // Optimised images are cached a day on the VPS (default 60s re-encodes AVIF constantly).
-    minimumCacheTTL: 86400,
+    // Optimised images are cached for 7 days on the VPS and in the browser.
+    // Product/CMS uploads get unique file names, so a changed image is a new
+    // URL and never served stale.
+    minimumCacheTTL: 604800,
     remotePatterns: [
       ...(process.env.NODE_ENV !== "production"
         ? [{ protocol: "http", hostname: "localhost" }]
@@ -127,6 +136,18 @@ const nextConfig = {
         ],
       },
       {
+        // Files in /public (logos, payment icons, OG images, fonts): cache in
+        // the browser for a week, then refresh in the background. _next/static
+        // is already immutable by default.
+        source: "/:file((?!_next/).*\\.(?:png|jpg|jpeg|webp|avif|svg|ico|woff2?))",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=604800, stale-while-revalidate=86400",
+          },
+        ],
+      },
+      {
         // Everything except _next/static, _next/image, and favicon.ico —
         // in particular every HTML document (the "/" region-redirect stub
         // included) must never be cached by Cloudflare or the browser, or a
@@ -134,8 +155,12 @@ const nextConfig = {
         source: "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:png|jpg|jpeg|webp|avif|svg|ico|woff2?)$).*)",
         headers: [
           {
+            // HTML is per-visitor (cart) and must be fresh after a deploy, so
+            // the browser revalidates it every time and shared caches never
+            // keep it. "no-cache" instead of "no-store" lets the browser's
+            // back/forward cache work, so Back from a product is instant.
             key: "Cache-Control",
-            value: "no-store, must-revalidate",
+            value: "private, no-cache, must-revalidate",
           },
         ],
       },
