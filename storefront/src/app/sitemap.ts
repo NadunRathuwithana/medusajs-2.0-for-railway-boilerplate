@@ -8,10 +8,10 @@ const BASE_URL = "https://cardle.lk"
 // actually returns 200.
 const REGION_URL = `${BASE_URL}/lk`
 
-async function getAllProducts(): Promise<{ handle: string; updated_at?: string | null }[]> {
+async function getAllProducts(): Promise<{ handle: string; updated_at?: string | null; thumbnail?: string | null; images?: { url: string }[] | null }[]> {
   try {
     const { products } = await sdk.store.product.list(
-      { limit: 500, fields: "handle,updated_at,metadata" },
+      { limit: 500, fields: "handle,updated_at,metadata,thumbnail,*images" },
       { next: { revalidate: 3600, tags: ["products"] } } as any
     )
     return (products || []).filter((p: any) => !p?.metadata?.internal && p?.handle !== "internal-packing")
@@ -94,7 +94,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "monthly",
       priority: 0.3,
     },
-    ...["refunds", "privacy", "terms"].map((p) => ({
+    // privacy and terms are noindex, so they stay out of the sitemap
+    // (listing a noindex URL is reported as a conflict in Search Console).
+    ...["refunds"].map((p) => ({
       url: `${REGION_URL}/${p}`,
       lastModified: new Date(),
       changeFrequency: "yearly" as const,
@@ -117,7 +119,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: `${REGION_URL}/products/${product.handle}`,
       lastModified: product.updated_at ? new Date(product.updated_at) : new Date(),
       changeFrequency: "weekly" as const,
-      priority: 0.7,
+      priority: 0.8,
+      // Image sitemap entries help product photos show in Google Images.
+      images: Array.from(
+        new Set([product.thumbnail, ...(product.images || []).map((i) => i.url)].filter(Boolean) as string[])
+      )
+        .slice(0, 10)
+        .map((u) => encodeURI(decodeURI(u))),
     }))
 
   const categoryPages: MetadataRoute.Sitemap = categories
@@ -126,7 +134,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: `${REGION_URL}/categories/${c.parent ? `${c.parent}/` : ""}${c.handle}`,
       lastModified: c.updated_at ? new Date(c.updated_at) : new Date(),
       changeFrequency: "weekly" as const,
-      priority: 0.8,
+      // Category pages are the main landing pages for "tote bags sri lanka" etc.
+      priority: 0.9,
     }))
 
   return [...staticPages, ...categoryPages, ...collectionPages, ...productPages]

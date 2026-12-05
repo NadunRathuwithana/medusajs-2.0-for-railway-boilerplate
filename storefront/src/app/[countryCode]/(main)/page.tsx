@@ -17,9 +17,9 @@ export const metadata: Metadata = {
   // Absolute: bypasses the root layout's `%s | Cardle Sri Lanka` template —
   // this string already carries full branding, so letting the template
   // apply on top would double it up ("... | Shop Online | Cardle Sri Lanka").
-  title: { absolute: "Cardle – Premium Cotton Tote Bags Sri Lanka | Shop Online" },
+  title: { absolute: "Tote Bags Sri Lanka | Handmade Canvas Bags Online – Cardle" },
   description:
-    "Shop handcrafted cotton tote bags made to order in Sri Lanka. Island-wide delivery. Explore Cardle's collection of premium, sustainable bags. Order online at cardle.lk",
+    "Shop handmade tote bags, duffel bags and crossbody bags in Sri Lanka. Cotton canvas, made to order, island-wide delivery and cash on delivery.",
 }
 
 export default async function Home({

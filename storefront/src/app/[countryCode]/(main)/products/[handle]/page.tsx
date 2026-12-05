@@ -6,21 +6,16 @@ import { getRegion, listRegions } from "@lib/data/regions"
 import { getProductByHandle, getProductsList } from "@lib/data/products"
 import ProductJsonLd from "@modules/seo/components/product-json-ld"
 import BreadcrumbJsonLd from "@modules/seo/components/breadcrumb-json-ld"
+import {
+  REGION_URL,
+  primaryCategory,
+  productSeoDescription,
+  productSeoTitle,
+  productTypeLabel,
+} from "@lib/util/seo"
 
 type Props = {
   params: Promise<{ countryCode: string; handle: string }>
-}
-
-// Cuts at the last whitespace before the limit so meta descriptions never
-// end mid-word — a fixed-index slice() previously cut sentences like
-// "...daily essentia" (from "essentials").
-function truncateAtWordBoundary(text: string, maxLength: number): string {
-  if (text.length <= maxLength) {
-    return text
-  }
-  const sliced = text.slice(0, maxLength)
-  const lastSpace = sliced.lastIndexOf(" ")
-  return (lastSpace > 0 ? sliced.slice(0, lastSpace) : sliced).trimEnd() + "…"
 }
 
 export async function generateStaticParams() {
@@ -71,18 +66,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 
   // Absolute title: bypasses the root layout's `%s | Cardle Sri Lanka`
-  // template. This string already carries full branding — letting the
-  // template apply on top would render "{title} | Cardle | Cardle Sri Lanka".
-  const title = `${product.title} – Handmade Canvas Tote Bag | Sri Lanka`
+  // template, which would otherwise double the branding. The bag type comes
+  // from the product's category/material so a duffel is never titled a tote.
+  const title = productSeoTitle(product)
+  const description = productSeoDescription(product)
+  const typeLabel = productTypeLabel(product)
 
-  const KEYWORD_SUFFIX = "Handmade canvas tote bag, Sri Lanka."
-  const MAX_META_DESCRIPTION_LENGTH = 155
-  const baseDescription = product.description?.trim()
-  const description = baseDescription
-    ? `${truncateAtWordBoundary(baseDescription, MAX_META_DESCRIPTION_LENGTH - KEYWORD_SUFFIX.length - 1)} ${KEYWORD_SUFFIX}`
-    : `Shop the ${product.title} – a handmade canvas tote bag by Cardle, made to order in Sri Lanka.`
-
-  const canonicalUrl = `https://cardle.lk/lk/products/${product.handle}`
+  const canonicalUrl = `${REGION_URL}/products/${product.handle}`
   const ogImage = product.thumbnail || "https://cardle.lk/cardle-premium-cotton-totes-coming-soon.jpg"
 
   return {
@@ -90,9 +80,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description,
     keywords: [
       product.title!,
-      `${product.title} canvas tote bag`,
-      "handmade tote bag Sri Lanka",
-      "canvas tote bag Sri Lanka",
+      `${typeLabel.toLowerCase()} Sri Lanka`,
+      `handmade ${typeLabel.toLowerCase()}`,
+      `${primaryCategory(product)?.name?.toLowerCase() || "bags"} Sri Lanka`,
     ],
     alternates: {
       canonical: canonicalUrl,
@@ -108,7 +98,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
           url: ogImage,
           width: 800,
           height: 1000,
-          alt: `${product.title} – Cardle handcrafted canvas tote bag`,
+          alt: `${product.title} – Cardle handmade ${typeLabel.toLowerCase()}`,
         },
       ],
     },
@@ -134,14 +124,18 @@ export default async function ProductPage({ params }: Props) {
     notFound()
   }
 
+  const category = primaryCategory(pricedProduct)
+
   return (
     <>
       <ProductJsonLd product={pricedProduct} />
       <BreadcrumbJsonLd
         items={[
-          { name: "Home", url: "https://cardle.lk/lk" },
-          { name: "Shop", url: "https://cardle.lk/lk/store" },
-          { name: pricedProduct.title, url: `https://cardle.lk/lk/products/${pricedProduct.handle}` },
+          { name: "Home", url: REGION_URL },
+          category
+            ? { name: category.name, url: `${REGION_URL}/categories/${category.handle}` }
+            : { name: "Shop", url: `${REGION_URL}/store` },
+          { name: pricedProduct.title, url: `${REGION_URL}/products/${pricedProduct.handle}` },
         ]}
       />
       <ProductTemplate

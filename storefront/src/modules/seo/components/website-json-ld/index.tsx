@@ -2,10 +2,12 @@ export default function WebsiteJsonLd() {
   const schema = {
     "@context": "https://schema.org",
     "@type": "WebSite",
+    "@id": "https://cardle.lk/#website",
     name: "Cardle",
+    alternateName: "Cardle Sri Lanka",
     url: "https://cardle.lk",
     inLanguage: "en",
-    publisher: { "@type": "Organization", name: "Cardle", url: "https://cardle.lk" },
+    publisher: { "@id": "https://cardle.lk/#organization" },
   }
 
   return (

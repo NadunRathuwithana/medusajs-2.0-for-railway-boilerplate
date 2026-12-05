@@ -70,7 +70,7 @@ export const getProductByHandle = cache(async function (
           handle,
           region_id: regionId,
           fields:
-            "*variants.calculated_price,+variants.inventory_quantity,+variants.weight,+variants.length,+variants.height,+variants.width,+variants.metadata,*variants.images,+metadata",
+            "*variants.calculated_price,+variants.inventory_quantity,+variants.weight,+variants.length,+variants.height,+variants.width,+variants.metadata,*variants.images,+metadata,*categories",
         },
         nextFetchOptions(["products"], PRODUCTS_REVALIDATE_SECONDS)
       )

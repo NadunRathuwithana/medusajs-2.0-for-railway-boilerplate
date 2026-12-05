@@ -5,8 +5,8 @@ import { Metadata } from "next"
 
 export const metadata: Metadata = {
   alternates: { canonical: canonical("/about") },
-  title: { absolute: "About Cardle | Sri Lanka's Make-to-Order Cotton Tote Bag Brand" },
-  description: "Learn about the Cardle story. Elevating the everyday carry with zero-stretch engineering and premium materials. Cardle - Carry everything, compromise nothing.",
+  title: { absolute: "About Cardle | Handmade Bags Made to Order in Sri Lanka" },
+  description: "The Cardle story: a family-run Sri Lankan brand making cotton canvas tote, duffel and crossbody bags to order. Carry everything, compromise nothing.",
 }
 
 export default function AboutPage() {

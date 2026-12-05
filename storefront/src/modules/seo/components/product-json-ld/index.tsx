@@ -4,6 +4,7 @@ import {
   getPricesForVariant,
   isVariantInStock,
 } from "@lib/util/get-product-price"
+import { ORG_ID, primaryCategory, productTypeLabel } from "@lib/util/seo"
 
 type ProductJsonLdProps = {
   product: HttpTypes.StoreProduct
@@ -28,19 +29,36 @@ export default function ProductJsonLd({ product }: ProductJsonLdProps) {
   const priceInfo = getPricesForVariant(cheapestVariant)
   const sku = cheapestVariant?.sku || product.variants?.[0]?.sku || product.id
 
+  const typeLabel = productTypeLabel(product)
+  const category = primaryCategory(product)
+  // Dimensions are stored in inches and weight in grams (see ProductTabs).
+  const dim = (v: number | null | undefined) =>
+    v ? { "@type": "QuantitativeValue", value: v, unitCode: "INH" } : undefined
+
   const schema = {
     "@context": "https://schema.org",
     "@type": "Product",
+    "@id": `${productUrl}#product`,
     name: product.title,
     description:
       product.description ||
-      `${product.title} – handmade canvas tote bag by Cardle, made to order in Sri Lanka.`,
+      `${product.title} – handmade ${typeLabel.toLowerCase()} by Cardle, made to order in Sri Lanka.`,
     url: productUrl,
     image: images,
     brand: {
       "@type": "Brand",
       name: "Cardle",
     },
+    manufacturer: { "@id": ORG_ID },
+    category: category?.name || typeLabel,
+    ...(product.material ? { material: product.material.trim() } : {}),
+    countryOfOrigin: { "@type": "Country", name: "Sri Lanka" },
+    ...(product.weight
+      ? { weight: { "@type": "QuantitativeValue", value: product.weight, unitCode: "GRM" } }
+      : {}),
+    ...(dim(product.width) ? { width: dim(product.width) } : {}),
+    ...(dim(product.height) ? { height: dim(product.height) } : {}),
+    ...(dim(product.length) ? { depth: dim(product.length) } : {}),
     sku,
     mpn: sku,
     ...(priceInfo
@@ -59,10 +77,7 @@ export default function ProductJsonLd({ product }: ProductJsonLdProps) {
               ? "https://schema.org/InStock"
               : "https://schema.org/OutOfStock",
             itemCondition: "https://schema.org/NewCondition",
-            seller: {
-              "@type": "Organization",
-              name: "Cardle",
-            },
+            seller: { "@id": ORG_ID },
             // Mirrors /shipping (LKR 500 island-wide, 3-10 working days) and
             // /returns (7-day returns). Update these if either page changes.
             shippingDetails: {

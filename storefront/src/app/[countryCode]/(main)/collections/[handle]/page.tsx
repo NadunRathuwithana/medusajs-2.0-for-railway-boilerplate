@@ -62,7 +62,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   }
 
   const title = `${collection.title} | Cardle`
-  const description = `Shop Cardle's ${collection.title} collection – handcrafted canvas tote bags made to order in Sri Lanka.`
+  const description = `Shop Cardle's ${collection.title} collection – handmade bags made to order in Sri Lanka, with island-wide delivery.`
   const canonicalUrl = `https://cardle.lk/lk/collections/${params.handle}`
 
   return {

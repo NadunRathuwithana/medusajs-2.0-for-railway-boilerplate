@@ -22,7 +22,7 @@ export default function FAQPage() {
     },
     {
       question: "Can I return or exchange my order?",
-      answer: "We offer a 14-day return policy for unused items in their original packaging. Please note that custom or personalised items cannot be returned unless they arrive damaged or defective."
+      answer: "We offer a 7-day return and exchange window for unused items in their original packaging. Please note that custom or personalised items cannot be returned unless they arrive damaged or defective."
     },
     {
       question: "What materials do you use?",

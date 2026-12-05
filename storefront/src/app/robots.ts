@@ -19,12 +19,13 @@ export default function robots(): MetadataRoute.Robots {
         disallow: [
           "/api/",
           "/checkout/",
-          "/account/",
           "/cart",
           "/admin/",
           "/lk/checkout",
-          "/lk/account",
           "/lk/cart",
+          // /lk/account is deliberately NOT disallowed: it carries a noindex
+          // tag, and Google can only see that tag if it may crawl the page.
+          // While it was disallowed, /lk/account stayed in the index.
           "/lk/search",
           "/lk/results/",
           "/lk/order/",
@@ -39,7 +40,7 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "GPTBot",
         allow: "/",
-        disallow: ["/api/", "/checkout/", "/account/", "/lk/checkout", "/lk/account", "/lk/cart", "/lk/search", "/lk/results/", "/lk/order/"],
+        disallow: ["/api/", "/checkout/", "/account/", "/lk/checkout", "/lk/cart", "/lk/search", "/lk/results/", "/lk/order/"],
       },
       // "Claude-Web" is a retired user-agent string — Anthropic's current
       // crawlers are ClaudeBot (bulk/training crawl) and Claude-User
@@ -48,37 +49,37 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "ClaudeBot",
         allow: "/",
-        disallow: ["/api/", "/checkout/", "/account/", "/lk/checkout", "/lk/account", "/lk/cart", "/lk/search", "/lk/results/", "/lk/order/"],
+        disallow: ["/api/", "/checkout/", "/account/", "/lk/checkout", "/lk/cart", "/lk/search", "/lk/results/", "/lk/order/"],
       },
       {
         userAgent: "Claude-User",
         allow: "/",
-        disallow: ["/api/", "/checkout/", "/account/", "/lk/checkout", "/lk/account", "/lk/cart", "/lk/search", "/lk/results/", "/lk/order/"],
+        disallow: ["/api/", "/checkout/", "/account/", "/lk/checkout", "/lk/cart", "/lk/search", "/lk/results/", "/lk/order/"],
       },
       {
         userAgent: "PerplexityBot",
         allow: "/",
-        disallow: ["/api/", "/checkout/", "/account/", "/lk/checkout", "/lk/account", "/lk/cart", "/lk/search", "/lk/results/", "/lk/order/"],
+        disallow: ["/api/", "/checkout/", "/account/", "/lk/checkout", "/lk/cart", "/lk/search", "/lk/results/", "/lk/order/"],
       },
       {
         userAgent: "Google-Extended",
         allow: "/",
-        disallow: ["/api/", "/checkout/", "/account/", "/lk/checkout", "/lk/account", "/lk/cart", "/lk/search", "/lk/results/", "/lk/order/"],
+        disallow: ["/api/", "/checkout/", "/account/", "/lk/checkout", "/lk/cart", "/lk/search", "/lk/results/", "/lk/order/"],
       },
       {
         userAgent: "Applebot-Extended",
         allow: "/",
-        disallow: ["/api/", "/checkout/", "/account/", "/lk/checkout", "/lk/account", "/lk/cart", "/lk/search", "/lk/results/", "/lk/order/"],
+        disallow: ["/api/", "/checkout/", "/account/", "/lk/checkout", "/lk/cart", "/lk/search", "/lk/results/", "/lk/order/"],
       },
       {
         userAgent: "Amazonbot",
         allow: "/",
-        disallow: ["/api/", "/checkout/", "/account/", "/lk/checkout", "/lk/account", "/lk/cart", "/lk/search", "/lk/results/", "/lk/order/"],
+        disallow: ["/api/", "/checkout/", "/account/", "/lk/checkout", "/lk/cart", "/lk/search", "/lk/results/", "/lk/order/"],
       },
       {
         userAgent: "Bytespider",
         allow: "/",
-        disallow: ["/api/", "/checkout/", "/account/", "/lk/checkout", "/lk/account", "/lk/cart", "/lk/search", "/lk/results/", "/lk/order/"],
+        disallow: ["/api/", "/checkout/", "/account/", "/lk/checkout", "/lk/cart", "/lk/search", "/lk/results/", "/lk/order/"],
       },
       // Common Crawl feeds many LLM pretraining datasets — allowing it
       // (with the same path restrictions as the other AI crawlers) improves
@@ -86,7 +87,7 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "CCBot",
         allow: "/",
-        disallow: ["/api/", "/checkout/", "/account/", "/lk/checkout", "/lk/account", "/lk/cart", "/lk/search", "/lk/results/", "/lk/order/"],
+        disallow: ["/api/", "/checkout/", "/account/", "/lk/checkout", "/lk/cart", "/lk/search", "/lk/results/", "/lk/order/"],
       },
     ],
     sitemap: `${BASE_URL}/sitemap.xml`,

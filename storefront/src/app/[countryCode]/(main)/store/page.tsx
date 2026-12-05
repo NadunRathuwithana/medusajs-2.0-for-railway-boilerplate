@@ -6,8 +6,8 @@ import StoreTemplate from "@modules/store/templates"
 
 export const metadata: Metadata = {
   alternates: { canonical: canonical("/store") },
-  title: { absolute: "Buy Cotton Tote Bags Online Sri Lanka | Cardle Store" },
-  description: "Browse the Cardle collection. Premium handcrafted cotton tote bags made to order in Sri Lanka.",
+  title: { absolute: "Buy Tote Bags & Canvas Bags Online in Sri Lanka | Cardle" },
+  description: "Shop all Cardle bags: handmade canvas tote bags, duffel bags and crossbody bags, made to order in Sri Lanka with island-wide delivery.",
 }
 
 type Params = {

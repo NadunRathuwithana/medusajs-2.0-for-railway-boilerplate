@@ -17,12 +17,15 @@ export async function generateMetadata(): Promise<Metadata> {
       template: "%s | Cardle Sri Lanka",
     },
     description:
-      "Shop handcrafted, make-to-order cotton tote bags in Sri Lanka. Premium quality, sustainable materials. Order online at cardle.lk",
+      "Shop handmade tote bags, duffel bags and crossbody bags in Sri Lanka. Cotton canvas, made to order, island-wide delivery.",
     keywords: [
       "tote bag sri lanka",
       "cotton tote bag",
       "buy tote bag online sri lanka",
-      "premium bags lk",
+      "tote bags sri lanka",
+      "canvas bag sri lanka",
+      "duffel bag sri lanka",
+      "crossbody bags sri lanka",
       "cardle",
       "cardle bags",
       "sustainable bags sri lanka",

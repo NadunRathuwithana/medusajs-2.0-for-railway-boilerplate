@@ -5,7 +5,7 @@ import ObfuscatedEmail from "@modules/common/components/obfuscated-email"
 export const metadata: Metadata = {
   title: { absolute: "Shipping Policy – Cardle Sri Lanka" },
   description:
-    "Cardle delivers island-wide across Sri Lanka in 3–10 working days for LKR 500. Learn about our dispatch process, tracking, order cancellations and delivery terms.",
+    "Cardle delivers island-wide across Sri Lanka in 3–10 working days for LKR 500. Dispatch, tracking, cancellations and delivery terms explained.",
   alternates: {
     canonical: "https://cardle.lk/lk/shipping",
   },
