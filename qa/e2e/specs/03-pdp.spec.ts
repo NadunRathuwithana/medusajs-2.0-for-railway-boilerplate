@@ -24,7 +24,12 @@ for (const handle of PRODUCTS) {
       expect.soft(enabled, `add enabled (label: ${label})`).toBe(true)
     }
     // Every product image has alt text.
-    const noAlt = await page.locator("main img:not([alt]), main img[alt='']").count()
+    // Colour-swatch photos sit inside option buttons that already show the
+    // colour name as text, so they are decorative (alt="") by design.
+    const noAlt = await page
+      .locator("main img:not([alt]), main img[alt='']")
+      .filter({ hasNot: page.locator("xpath=ancestor::button[@data-testid='option-button']") })
+      .count()
     expect.soft(noAlt, "images without alt").toBe(0)
     attachIssues(testInfo, issues)
     expect.soft(issues.console).toEqual([])
