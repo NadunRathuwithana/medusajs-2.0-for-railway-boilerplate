@@ -6,6 +6,7 @@ import mapKeys from "lodash/mapKeys"
 import React, { useEffect, useMemo, useState } from "react"
 import AddressSelect from "../address-select"
 import CountrySelect from "../country-select"
+import CityCombobox from "../city-combobox"
 import { isValidEmail, isValidPhone, cleanPhone } from "@lib/util/checkout-validation"
 
 const ShippingAddress = ({
@@ -54,7 +55,15 @@ const ShippingAddress = ({
           "shipping_address.address_1": v("shipping_address.address_1", address?.address_1 || ""),
           "shipping_address.company": v("shipping_address.company", address?.company || ""),
           "shipping_address.postal_code": v("shipping_address.postal_code", address?.postal_code || ""),
-          "shipping_address.city": v("shipping_address.city", address?.city || ""),
+          // City name and its Trans Express id move together: keep both, or take both.
+          ...(keepTyped && prevState["shipping_address.city"]
+            ? {}
+            : {
+                "shipping_address.city": address?.city || "",
+                "shipping_address.te_city_id": (address as any)?.metadata?.te_city_id
+                  ? String((address as any).metadata.te_city_id)
+                  : "",
+              }),
           "shipping_address.country_code": v("shipping_address.country_code", address?.country_code?.toLowerCase() || ""),
           "shipping_address.phone": v("shipping_address.phone", address?.phone ? cleanPhone(address.phone) : ""),
           ...(phone2 ? { "shipping_address.phone_2": v("shipping_address.phone_2", cleanPhone(phone2)) } : {}),
@@ -197,14 +206,21 @@ const ShippingAddress = ({
           required
           data-testid="shipping-postal-code-input"
         />
-        <Input
+        <CityCombobox
           label="City"
-          placeholder="e.g. Colombo"
           name="shipping_address.city"
-          autoComplete="address-level2"
+          idName="shipping_address.te_city_id"
           value={formData["shipping_address.city"] || ""}
-          onChange={handleChange}
-          onBlur={handleBlur}
+          cityId={formData["shipping_address.te_city_id"] ? Number(formData["shipping_address.te_city_id"]) : null}
+          addressHint={formData["shipping_address.address_1"] || ""}
+          onChange={(city, id) =>
+            setFormData((prev: Record<string, any>) => ({
+              ...prev,
+              "shipping_address.city": city,
+              "shipping_address.te_city_id": id ? String(id) : "",
+            }))
+          }
+          onBlur={() => setTouched((prev) => ({ ...prev, "shipping_address.city": true }))}
           error={fieldError(
             "shipping_address.city",
             !!formData["shipping_address.city"],
