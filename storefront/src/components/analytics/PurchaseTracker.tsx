@@ -21,6 +21,17 @@ export default function PurchaseTracker({ order }: { order: any }) {
       return
     }
 
+    // Reopening an old order's page (e.g. from the order link in the
+    // confirmation or shipped email) must not report a new sale. Meta only
+    // de-duplicates the same event id for ~48h, so a reopen days later was
+    // counted as an extra Purchase. Only orders placed in the last 2 hours
+    // count; if the time is unknown, track as before.
+    const placedAt = order.created_at ? new Date(order.created_at).getTime() : NaN
+    if (Number.isFinite(placedAt) && Date.now() - placedAt > 2 * 60 * 60 * 1000) {
+      tracked.current = true
+      return
+    }
+
     tracked.current = true
     // After the Onepay full-page redirect the Pixel/gtag scripts may still be
     // loading: wait for them, and only mark as sent once something fired.
