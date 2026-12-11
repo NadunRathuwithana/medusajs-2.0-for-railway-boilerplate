@@ -57,11 +57,18 @@ export default async function orderPlacedHandler({
 
   const shippingAddress = order.shipping_address || {};
 
-  try {
-    // Send Meta Conversions API event
-    await sendPurchaseEvent(order);
-  } catch (error: any) {
-    console.error("[Meta CAPI] Error:", error?.message);
+  // Our own server-side Purchase (Direct Conversions API) is OFF unless
+  // META_DIRECT_CAPI=true. The browser pixel plus Meta's own hosted
+  // Conversions API already report every Purchase with its value. When this
+  // direct copy started reaching Meta (Dec 5), Meta counted it on top of the
+  // pixel ("+75% additional conversions") and reported purchase value as $0,
+  // which starved the Sales campaigns of the signal they optimise for.
+  if (process.env.META_DIRECT_CAPI === "true") {
+    try {
+      await sendPurchaseEvent(order);
+    } catch (error: any) {
+      console.error("[Meta CAPI] Error:", error?.message);
+    }
   }
   await sendGa4Purchase(order);
 
