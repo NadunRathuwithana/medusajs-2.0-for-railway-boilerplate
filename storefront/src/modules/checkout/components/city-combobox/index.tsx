@@ -164,7 +164,7 @@ export default function CityCombobox({
   }
 
   const unpicked = ready && !cityId && !!value.trim() && !open
-  const showError = error || (unpicked ? "Tap your city from the list to continue" : undefined)
+  const showError = error || (unpicked ? "Pick your city from the list for faster delivery" : undefined)
   // One-tap fixes under an unpicked city ("Did you mean Panadura?").
   const fixes: TeCity[] = useMemo(
     () => (unpicked ? searchCities(index, value, 3).map((h) => h.city) : []),
