@@ -55,11 +55,15 @@ const ShippingAddress = ({
           "shipping_address.address_1": v("shipping_address.address_1", address?.address_1 || ""),
           "shipping_address.company": v("shipping_address.company", address?.company || ""),
           "shipping_address.postal_code": v("shipping_address.postal_code", address?.postal_code || ""),
-          "shipping_address.city": v("shipping_address.city", address?.city || ""),
-          "shipping_address.te_city_id": v(
-            "shipping_address.te_city_id",
-            (address as any)?.metadata?.te_city_id ? String((address as any).metadata.te_city_id) : ""
-          ),
+          // City name and its Trans Express id move together: keep both, or take both.
+          ...(keepTyped && prevState["shipping_address.city"]
+            ? {}
+            : {
+                "shipping_address.city": address?.city || "",
+                "shipping_address.te_city_id": (address as any)?.metadata?.te_city_id
+                  ? String((address as any).metadata.te_city_id)
+                  : "",
+              }),
           "shipping_address.country_code": v("shipping_address.country_code", address?.country_code?.toLowerCase() || ""),
           "shipping_address.phone": v("shipping_address.phone", address?.phone ? cleanPhone(address.phone) : ""),
           ...(phone2 ? { "shipping_address.phone_2": v("shipping_address.phone_2", cleanPhone(phone2)) } : {}),

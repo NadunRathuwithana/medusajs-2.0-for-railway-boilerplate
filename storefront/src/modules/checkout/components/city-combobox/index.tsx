@@ -68,11 +68,24 @@ export default function CityCombobox({
   const index = useMemo(() => (cities ? indexCities(cities) : []), [cities])
   const ready = index.length > 0
 
-  // A saved address with a plain city name: link it to the list if it matches exactly.
+  // The last value this picker set itself. Anything else (a saved address, a
+  // cart refresh, browser autofill) is an outside change: link it to the list
+  // only on an exact name match, and never keep an id that belongs to a
+  // different name. Never auto-pick while the customer is typing.
+  const ownValue = useRef<string | null>(null)
+  const emit = (n: string, id: number | null) => {
+    ownValue.current = n
+    onChange(n, id)
+  }
   useEffect(() => {
-    if (!ready || cityId || !value) return
+    if (!ready || value === ownValue.current) return
+    ownValue.current = value
     const hit = exactCity(index, value)
-    if (hit) onChange(hit.n, hit.i)
+    if (hit) {
+      if (hit.i !== cityId || hit.n !== value) onChange(hit.n, hit.i)
+    } else if (cityId) {
+      onChange(value, null)
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, value, cityId])
 
@@ -103,7 +116,7 @@ export default function CityCombobox({
   }, [ready, cityId])
 
   const pick = (c: TeCity) => {
-    onChange(c.n, c.i)
+    emit(c.n, c.i)
     setOpen(false)
   }
 
@@ -131,7 +144,7 @@ export default function CityCombobox({
     // Typed the exact name without clicking: accept it.
     if (ready && !cityId) {
       const hit = exactCity(index, value)
-      if (hit) onChange(hit.n, hit.i)
+      if (hit) emit(hit.n, hit.i)
     }
     setOpen(false)
     onBlur?.()
@@ -162,7 +175,7 @@ export default function CityCombobox({
           placeholder={ready ? "Start typing your town, e.g. Nugegoda" : "Loading cities…"}
           value={value}
           onChange={(e) => {
-            onChange(e.target.value, null)
+            emit(e.target.value, null)
             setActive(0)
             setOpen(true)
           }}
