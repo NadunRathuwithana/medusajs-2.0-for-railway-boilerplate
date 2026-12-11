@@ -93,6 +93,8 @@ const medusaConfig = {
     { resolve: "./src/modules/cms" },
     // Add-ons per product + checkout packing options.
     { resolve: "./src/modules/addons" },
+    // Trans Express delivery cities (cleaned copy) for the checkout city picker.
+    { resolve: "./src/modules/te-cities" },
     {
       key: Modules.FILE,
       resolve: "@medusajs/file",

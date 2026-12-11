@@ -525,6 +525,17 @@ export async function setAddresses(currentState: unknown, formData: FormData) {
       data.metadata = { ...(await metaMatchKeys()), ...data.metadata }
     }
 
+    // Trans Express city id picked in the checkout city box. Kept on the
+    // address and on the cart (cart metadata is copied onto the order), so
+    // the parcel can be booked without anyone guessing the city again.
+    {
+      const teCityId = Number(formData.get("shipping_address.te_city_id") || 0)
+      if (teCityId > 0) {
+        data.shipping_address.metadata = { te_city_id: teCityId }
+        data.metadata = { ...(data.metadata || {}), te_city_id: teCityId, te_city: data.shipping_address.city }
+      }
+    }
+
     const sameAsBilling = formData.get("same_as_billing")
     if (sameAsBilling === "on") data.billing_address = data.shipping_address
 
