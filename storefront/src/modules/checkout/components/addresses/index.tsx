@@ -116,6 +116,12 @@ const Addresses = ({
               checked={sameAsBilling}
               onChange={toggleSameAsBilling}
               cart={cart}
+              onCityChange={(kind) => {
+                // A pick from the city list is a real edit (save it); the list
+                // finishing loading only changes what "complete" means.
+                if (kind === "picked") handleFormChange()
+                else if (formRef.current) setAddressesComplete(isAddressesFormComplete(new FormData(formRef.current)))
+              }}
             />
 
             {!sameAsBilling && (

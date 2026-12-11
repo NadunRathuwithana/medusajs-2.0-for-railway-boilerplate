@@ -27,6 +27,8 @@ type Props = {
   addressHint?: string
   onChange: (name: string, cityId: number | null) => void
   onBlur?: () => void
+  /** Called after the picked city changes, or once the list is ready. */
+  onCommitted?: (kind: "picked" | "ready") => void
   error?: string
   required?: boolean
   label?: string
@@ -46,6 +48,7 @@ export default function CityCombobox({
   addressHint,
   onChange,
   onBlur,
+  onCommitted,
   error,
   required,
   label = "City",
@@ -107,13 +110,23 @@ export default function CityCombobox({
       .map((f) => f.c)
   }, [ready, cityId, addressHint, index])
 
-  // Block the form until a listed city is picked (only once the list loaded,
-  // so a backend hiccup never stops a customer from checking out).
+  // Tell the form after the hidden inputs below have updated, so "Place
+  // order" re-checks with the new city (a click on the list fires no input
+  // event of its own).
+  const mounted = useRef(false)
   useEffect(() => {
-    const el = inputRef.current
-    if (!el) return
-    el.setCustomValidity(ready && !cityId ? "Please pick your city from the list" : "")
-  }, [ready, cityId])
+    if (!mounted.current) return
+    onCommitted?.("picked")
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cityId])
+  useEffect(() => {
+    if (!mounted.current) return
+    onCommitted?.("ready")
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready])
+  useEffect(() => {
+    mounted.current = true
+  }, [])
 
   const pick = (c: TeCity) => {
     emit(c.n, c.i)
@@ -253,6 +266,9 @@ export default function CityCombobox({
       {/* What the form actually submits. */}
       <input type="hidden" name={name} value={value} />
       <input type="hidden" name={idName} value={cityId ?? ""} />
+      {/* Only once the list has loaded is a picked city required, so a
+          backend hiccup never stops a customer from checking out. */}
+      <input type="hidden" name={`${idName}_required`} value={ready ? "1" : ""} />
     </div>
   )
 }
