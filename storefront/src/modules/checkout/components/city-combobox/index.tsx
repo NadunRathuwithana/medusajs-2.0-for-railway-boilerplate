@@ -3,7 +3,7 @@
 import { clx } from "@medusajs/ui"
 import React, { useEffect, useId, useMemo, useRef, useState } from "react"
 import { getTeCities, type TeCity } from "@lib/data/te-cities"
-import { exactCity, indexCities, normCity, searchCities, type CityHit } from "./search"
+import { certainCity, exactCity, indexCities, normCity, onlyPrefixCity, searchCities, type CityHit } from "./search"
 
 // One fetch per page load, shared by every picker on the page.
 let citiesPromise: Promise<TeCity[]> | null = null
@@ -154,16 +154,22 @@ export default function CityCombobox({
   }
 
   const handleBlur = () => {
-    // Typed the exact name without clicking: accept it.
+    // Typed the name (or the only city starting with it) without clicking: accept it.
     if (ready && !cityId) {
-      const hit = exactCity(index, value)
+      const hit = exactCity(index, value) ?? onlyPrefixCity(index, value)
       if (hit) emit(hit.n, hit.i)
     }
     setOpen(false)
     onBlur?.()
   }
 
-  const showError = error || (ready && !cityId && value && !open ? "Please pick your city from the list" : undefined)
+  const unpicked = ready && !cityId && !!value.trim() && !open
+  const showError = error || (unpicked ? "Tap your city from the list to continue" : undefined)
+  // One-tap fixes under an unpicked city ("Did you mean Panadura?").
+  const fixes: TeCity[] = useMemo(
+    () => (unpicked ? searchCities(index, value, 3).map((h) => h.city) : []),
+    [unpicked, index, value]
+  )
 
   return (
     <div className="flex flex-col w-full gap-1.5">
@@ -188,9 +194,18 @@ export default function CityCombobox({
           placeholder={ready ? "Start typing your town, e.g. Nugegoda" : "Loading cities…"}
           value={value}
           onChange={(e) => {
-            emit(e.target.value, null)
+            const text = e.target.value
+            // Text that can only mean one city is picked straight away. This
+            // also covers phone/browser autofill, which never leaves the field.
+            const sure = ready ? certainCity(index, text) : null
+            if (sure) {
+              emit(sure.n, sure.i)
+              setOpen(false)
+            } else {
+              emit(text, null)
+              setOpen(true)
+            }
             setActive(0)
-            setOpen(true)
           }}
           onFocus={() => value && !cityId && setOpen(true)}
           onBlur={handleBlur}
@@ -250,6 +265,22 @@ export default function CityCombobox({
               type="button"
               onClick={() => pick(c)}
               className="px-2 py-0.5 rounded-full border border-gray-300 text-[12px] text-gray-800 hover:bg-gray-100"
+            >
+              {c.n}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {fixes.length > 0 && (
+        <div className="flex flex-wrap items-center gap-1.5 ml-1">
+          <span className="text-[12px] text-gray-600">Did you mean:</span>
+          {fixes.map((c) => (
+            <button
+              key={c.i}
+              type="button"
+              onClick={() => pick(c)}
+              className="px-2.5 py-1 rounded-full border border-gray-900 text-[13px] text-gray-900 bg-white hover:bg-gray-100"
             >
               {c.n}
             </button>

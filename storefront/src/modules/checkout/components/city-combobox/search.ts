@@ -86,6 +86,27 @@ export function searchCities(index: Indexed[], query: string, limit = 8): CityHi
   return scored.slice(0, limit).map((s) => s.hit)
 }
 
+/**
+ * The city the text can only mean: it is exactly a city's name and no other
+ * city name starts with it ("panadura" -> Panadura, but not "colombo 1",
+ * which could still become Colombo 10-15). Safe to pick while typing, and
+ * catches browser autofill, which never leaves the field.
+ */
+export function certainCity(index: Indexed[], text: string): TeCity | null {
+  const q = normCity(text)
+  if (q.length < 3) return null
+  const starts = index.filter((it) => it.name.startsWith(q))
+  return starts.length === 1 && starts[0].name === q ? starts[0].city : null
+}
+
+/** The only city whose name starts with the text ("kurunegala" -> Kurunegala Town). */
+export function onlyPrefixCity(index: Indexed[], text: string): TeCity | null {
+  const q = normCity(text)
+  if (q.length < 3) return null
+  const starts = index.filter((it) => it.name.startsWith(q))
+  return starts.length === 1 ? starts[0].city : null
+}
+
 /** The city a saved/typed name points to, when it is unambiguous. */
 export function exactCity(index: Indexed[], text: string): TeCity | null {
   const q = normCity(text)
