@@ -14,11 +14,14 @@ const ShippingAddress = ({
   cart,
   checked,
   onChange,
+  onCityChange,
 }: {
   customer: HttpTypes.StoreCustomer | null
   cart: HttpTypes.StoreCart | null
   checked: boolean
   onChange: () => void
+  /** "picked": a city was chosen/cleared; "ready": the city list loaded. */
+  onCityChange?: (kind: "picked" | "ready") => void
 }) => {
   const [formData, setFormData] = useState<Record<string, any>>({})
 
@@ -213,6 +216,7 @@ const ShippingAddress = ({
           value={formData["shipping_address.city"] || ""}
           cityId={formData["shipping_address.te_city_id"] ? Number(formData["shipping_address.te_city_id"]) : null}
           addressHint={formData["shipping_address.address_1"] || ""}
+          onCommitted={onCityChange}
           onChange={(city, id) =>
             setFormData((prev: Record<string, any>) => ({
               ...prev,

@@ -94,6 +94,8 @@ export function isAddressFormDataComplete(fd: FormData, prefix: string): boolean
     get("last_name") &&
     get("address_1") &&
     get("city") &&
+    // Checkout city box: once its list loaded, the city must be picked from it.
+    (get("te_city_id_required") !== "1" || !!get("te_city_id")) &&
     get("postal_code") &&
     get("country_code") &&
     isValidPhone(get("phone"))
