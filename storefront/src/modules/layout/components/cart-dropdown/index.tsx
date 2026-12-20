@@ -43,10 +43,10 @@ const CartDropdown = ({
   // Packing extras are charged in the total but never shown as products.
   const productItems = (cartState?.items ?? []).filter((i: any) => !i?.metadata?.packing)
   const packingItems = (cartState?.items ?? []).filter((i: any) => i?.metadata?.packing)
-  // When one more bag would be free (Buy 2 Get 1), send checkout through the
-  // cart page so the free-bag picker can be offered.
-  const bagCount = (cartState?.items ?? []).filter((i: any) => !i?.metadata?.packing).reduce((n: number, i: any) => n + (i.quantity || 0), 0)
-  const checkoutHref = bagCount % 3 === 2 ? "/cart" : "/checkout"
+  // "Check out" always goes straight to checkout. Sending 2/5/8-bag carts
+  // through the cart page (for the Buy 2 Get 1 picker) added a step and lost
+  // orders, even while that promo was off.
+  const checkoutHref = "/checkout"
 
   const totalItems =
     productItems.reduce((acc, item) => {
