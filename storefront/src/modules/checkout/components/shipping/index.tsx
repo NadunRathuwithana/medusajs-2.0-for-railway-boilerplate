@@ -12,6 +12,7 @@ import { convertToLocale } from "@lib/util/money"
 import { HttpTypes } from "@medusajs/types"
 import { trackAddShippingInfo } from "@lib/analytics/track"
 import { wasEventTracked, markEventTracked } from "@lib/analytics/dedup"
+import DeliveryNotice, { deliveryTimeText } from "@modules/common/components/delivery-notice"
 
 type ShippingProps = {
   cart: HttpTypes.StoreCart
@@ -127,7 +128,7 @@ const Shipping: React.FC<ShippingProps> = ({
                       <Radio checked={isSelected} />
                       <div className="flex flex-col">
                         <span className="text-[15px] font-medium text-gray-900">{option.name}</span>
-                        <span className="text-[13px] text-gray-500 mt-0.5">Approx. 3-10 working days</span>
+                        <span className="text-[13px] text-gray-500 mt-0.5">{deliveryTimeText()}</span>
                       </div>
                     </div>
                     <span className="text-[15px] font-bold text-gray-900">
@@ -140,6 +141,7 @@ const Shipping: React.FC<ShippingProps> = ({
                 )
               })}
             </RadioGroup>
+            <DeliveryNotice className="mt-3" />
           </div>
 
           <ErrorMessage

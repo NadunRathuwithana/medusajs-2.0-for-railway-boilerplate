@@ -9,6 +9,7 @@ import { Lock } from "lucide-react"
 import { useParams, useRouter } from "next/navigation"
 import { useState } from "react"
 import FreeThirdDialog from "../components/free-third/dialog"
+import DeliveryNotice from "@modules/common/components/delivery-notice"
 import type { FreeOption } from "../components/free-third/options"
 
 type SummaryProps = {
@@ -36,6 +37,8 @@ const Summary = ({ cart, freeOptions = [] }: SummaryProps) => {
       <div className="cart-totals-wrapper">
         <CartTotals totals={cart} />
       </div>
+
+      <DeliveryNotice />
       
       {blocked && (
         <p className="text-[13px] text-red-600">

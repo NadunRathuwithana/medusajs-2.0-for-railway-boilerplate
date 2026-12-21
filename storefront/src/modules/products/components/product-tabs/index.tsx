@@ -4,6 +4,7 @@ import Accordion from "./accordion"
 import { HttpTypes } from "@medusajs/types"
 import { CalendarDays, Truck } from "lucide-react"
 import { useEffect, useMemo, useState } from "react"
+import DeliveryNotice from "@modules/common/components/delivery-notice"
 
 type ProductTabsProps = {
   product: HttpTypes.StoreProduct
@@ -222,6 +223,7 @@ const ShippingInfoTab = ({ product }: ProductTabsProps) => {
           </div>
         </div>
       </div>
+      <DeliveryNotice className="mt-6" />
     </div>
   )
 }
