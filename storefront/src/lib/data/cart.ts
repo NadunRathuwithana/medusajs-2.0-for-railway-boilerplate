@@ -61,6 +61,10 @@ export async function getOrSetCart(countryCode: string) {
     cart = cartResp.cart
     await setCartId(cart.id)
     revalidateTag("cart")
+  } else {
+    // Re-issue the cookie: moves carts made before the SameSite change to the
+    // new attributes and keeps an active cart from expiring after 7 days.
+    await setCartId(cart.id)
   }
 
   if (cart && cart?.region_id !== region.id) {

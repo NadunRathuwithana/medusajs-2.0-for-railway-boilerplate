@@ -1,4 +1,5 @@
 import { Metadata } from "next"
+import { resetPaymentSession } from "../return/actions"
 
 export const metadata: Metadata = {
   title: { absolute: "Payment Cancelled | Cardle" },
@@ -10,8 +11,13 @@ export const metadata: Metadata = {
  *
  * Koko redirects the customer here if they cancel on the Koko payment page.
  * Their cart is still intact — they can go back to checkout and try again.
+ * Needs the cart cookie on a cross-site arrival, hence SameSite=Lax.
  */
-export default function KokoCancelPage() {
+export default async function KokoCancelPage() {
+  // Drop the cancelled Koko session (like the Mintpay fail page does), so
+  // "Return to Checkout" starts a fresh one instead of re-posting the old one.
+  await resetPaymentSession().catch(() => {})
+
   return (
     <div className="max-w-lg mx-auto py-16 text-center">
       <div className="mb-6">

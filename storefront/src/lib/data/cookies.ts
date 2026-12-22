@@ -43,7 +43,11 @@ export const setCartId = async (cartId: string) => {
   cookiesStore.set("_medusa_cart_id", cartId, {
     maxAge: 60 * 60 * 24 * 7,
     httpOnly: true,
-    sameSite: "strict",
+    // Lax, not strict: a strict cookie is not sent when the browser arrives
+    // from another site, so pages loaded straight from Mintpay/Koko (fail /
+    // cancel), a WhatsApp or Instagram link, or an email saw no cart. Server
+    // actions still check Origin, so cross-site posts can't use it.
+    sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
   })
 }
