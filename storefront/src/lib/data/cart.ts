@@ -12,7 +12,7 @@ import { getAuthHeaders, getCartId, removeCartId, setCartId } from "./cookies"
 import { getProductsById } from "./products"
 import { getRegion } from "./regions"
 import { listCartShippingMethods } from "./fulfillment"
-import { cleanPhone, isValidPhone } from "@lib/util/checkout-validation"
+import { cleanPhone, isValidEmail, isValidPhone } from "@lib/util/checkout-validation"
 import { guestEmailFromPhone } from "@lib/util/guest-email"
 import { COD_LIMIT_MESSAGE, isCodOverLimit, getAllPaymentPromoCodes } from "@lib/constants"
 
@@ -520,15 +520,17 @@ export async function setAddresses(currentState: unknown, formData: FormData) {
       if (data.shipping_address.phone) data.metadata = { contact_phone: data.shipping_address.phone }
       // Email is optional at checkout. Left empty, store a phone-based
       // placeholder so Medusa and the gateways still get an email field
-      // (the backend never mails it). Nothing to store yet without a phone.
+      // (the backend never mails it). Nothing to store yet without a full phone.
+      // Never send an email Medusa will reject ("nadun@gma" while typing):
+      // the whole cart update fails with it, so the address, delivery and
+      // payment step never save. Keep the cart's current email instead; the
+      // email box shows its own error and Place order waits for it.
       {
         const typedEmail = String(formData.get("email") ?? "").trim()
-        if (typedEmail) data.email = typedEmail
-        else {
-          const placeholder = guestEmailFromPhone(data.shipping_address.phone)
-          if (placeholder) data.email = placeholder
-          else delete data.email
-        }
+        if (isValidEmail(typedEmail)) data.email = typedEmail
+        else if (!typedEmail && isValidPhone(data.shipping_address.phone)) {
+          data.email = guestEmailFromPhone(data.shipping_address.phone)
+        } else delete data.email
       }
       // Optional second number (blank clears it).
       const phone2 = cleanPhone(String(formData.get("shipping_address.phone_2") ?? ""))
