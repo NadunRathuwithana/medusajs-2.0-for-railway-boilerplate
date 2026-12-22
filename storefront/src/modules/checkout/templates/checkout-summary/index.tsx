@@ -5,7 +5,7 @@ import { convertToLocale } from "@lib/util/money"
 import Packing from "@modules/checkout/components/packing"
 import type { Packing as PackingData } from "@lib/data/addons"
 
-const CheckoutSummary = ({ cart, packing }: { cart: any; packing?: PackingData }) => {
+const CheckoutSummary = ({ cart, packing, promoOpen }: { cart: any; packing?: PackingData; promoOpen?: boolean }) => {
   // Packing extras are shown in their own block, not as products.
   const products = (cart?.items ?? []).filter((i: any) => !i?.metadata?.packing)
   const itemCount = products.reduce(
@@ -34,7 +34,7 @@ const CheckoutSummary = ({ cart, packing }: { cart: any; packing?: PackingData }
 
       {/* Promo code — sits just above the totals */}
       <div className="border border-dashed border-gray-200 rounded-xl px-4 py-3 mb-4 bg-gray-50/50">
-        <DiscountCode cart={cart} />
+        <DiscountCode cart={cart} defaultOpen={promoOpen} />
       </div>
 
       {/* Totals block */}

@@ -8,6 +8,8 @@ import { ShoppingCart, ChevronDown, ChevronUp } from "lucide-react"
 
 const MobileCheckoutSummary = ({ cart, packing }: { cart: any; packing?: any }) => {
   const [isOpen, setIsOpen] = useState(false)
+  // Opened from the promo link: show the code box itself, not one more toggle.
+  const [promoOpen, setPromoOpen] = useState(false)
 
   const { delta } = usePackingSelection(cart, packing)
   const total = convertToLocale({
@@ -33,7 +35,10 @@ const MobileCheckoutSummary = ({ cart, packing }: { cart: any; packing?: any }) 
       {!isOpen && (
         <button
           type="button"
-          onClick={() => setIsOpen(true)}
+          onClick={() => {
+            setPromoOpen(true)
+            setIsOpen(true)
+          }}
           className="w-full text-left px-5 py-3 text-[13px] text-gray-700 underline underline-offset-2 border-t border-gray-100"
           data-testid="mobile-promo-code-link"
         >
@@ -48,7 +53,7 @@ const MobileCheckoutSummary = ({ cart, packing }: { cart: any; packing?: any }) 
       >
         <div className="p-5 border-t border-gray-100">
           {/* Mounted only when open: no hidden duplicate controls in the tab order */}
-          {isOpen && <CheckoutSummary cart={cart} packing={packing} />}
+          {isOpen && <CheckoutSummary cart={cart} packing={packing} promoOpen={promoOpen} />}
         </div>
       </div>
     </div>

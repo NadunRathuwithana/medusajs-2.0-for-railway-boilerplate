@@ -13,10 +13,12 @@ type DiscountCodeProps = {
   cart: HttpTypes.StoreCart & {
     promotions: HttpTypes.StorePromotion[]
   }
+  /** Start with the code box open (mobile "Have a promo code?" link). */
+  defaultOpen?: boolean
 }
 
-const DiscountCode: React.FC<DiscountCodeProps> = ({ cart }) => {
-  const [isOpen, setIsOpen] = useState(false)
+const DiscountCode: React.FC<DiscountCodeProps> = ({ cart, defaultOpen = false }) => {
+  const [isOpen, setIsOpen] = useState(defaultOpen)
   const inputId = useId()
   const [inputValue, setInputValue] = useState("")
   const [isPending, startTransition] = useTransition()
