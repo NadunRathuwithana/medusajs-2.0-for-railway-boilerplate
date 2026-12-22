@@ -247,11 +247,15 @@ const StripePaymentButton = ({
         setSubmitting(false)
         return
       }
-      await placeOrder()
-      // placeOrder redirects on success, so reaching here means the cart
-      // could not be completed. This used to fail with no message.
-      setErrorMessage(ORDER_FAILED_MESSAGE)
-      setSubmitting(false)
+      const notCompleted = await placeOrder()
+      // placeOrder redirects on success. It returns the cart when the cart
+      // could not be completed (this used to fail with no message). When
+      // Next falls back to a full-page redirect it resolves with undefined:
+      // the order IS placed, so keep the spinner, never "couldn't place".
+      if (notCompleted) {
+        setErrorMessage(ORDER_FAILED_MESSAGE)
+        setSubmitting(false)
+      }
     } catch (err: any) {
       if (err?.message?.includes("NEXT_REDIRECT") || err?.digest?.startsWith("NEXT_REDIRECT")) {
         throw err
@@ -368,11 +372,15 @@ const PayPalPaymentButton = ({
         setSubmitting(false)
         return
       }
-      await placeOrder()
-      // placeOrder redirects on success, so reaching here means the cart
-      // could not be completed. This used to fail with no message.
-      setErrorMessage(ORDER_FAILED_MESSAGE)
-      setSubmitting(false)
+      const notCompleted = await placeOrder()
+      // placeOrder redirects on success. It returns the cart when the cart
+      // could not be completed (this used to fail with no message). When
+      // Next falls back to a full-page redirect it resolves with undefined:
+      // the order IS placed, so keep the spinner, never "couldn't place".
+      if (notCompleted) {
+        setErrorMessage(ORDER_FAILED_MESSAGE)
+        setSubmitting(false)
+      }
     } catch (err: any) {
       if (err?.message?.includes("NEXT_REDIRECT") || err?.digest?.startsWith("NEXT_REDIRECT")) {
         throw err
@@ -452,11 +460,15 @@ const ManualTestPaymentButton = ({
         setSubmitting(false)
         return
       }
-      await placeOrder()
-      // placeOrder redirects on success, so reaching here means the cart
-      // could not be completed. This used to fail with no message.
-      setErrorMessage(ORDER_FAILED_MESSAGE)
-      setSubmitting(false)
+      const notCompleted = await placeOrder()
+      // placeOrder redirects on success. It returns the cart when the cart
+      // could not be completed (this used to fail with no message). When
+      // Next falls back to a full-page redirect it resolves with undefined:
+      // the order IS placed, so keep the spinner, never "couldn't place".
+      if (notCompleted) {
+        setErrorMessage(ORDER_FAILED_MESSAGE)
+        setSubmitting(false)
+      }
     } catch (err: any) {
       if (err?.message?.includes("NEXT_REDIRECT") || err?.digest?.startsWith("NEXT_REDIRECT")) {
         throw err
