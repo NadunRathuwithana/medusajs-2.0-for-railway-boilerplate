@@ -24,8 +24,13 @@ const fetchCart = async (countryCode: string) => {
   }
 
   if (cart?.items?.length) {
-    const enrichedItems = await enrichLineItems(cart?.items, cart?.region_id!)
-    cart.items = enrichedItems as HttpTypes.StoreCartLineItem[]
+    // A products-endpoint blip must not turn checkout into "Something went
+    // wrong" (the nav cart already falls back the same way): keep the plain
+    // cart lines, they still have title, thumbnail, quantity and price.
+    try {
+      const enrichedItems = await enrichLineItems(cart?.items, cart?.region_id!)
+      cart.items = enrichedItems as HttpTypes.StoreCartLineItem[]
+    } catch {}
   }
 
   return cart

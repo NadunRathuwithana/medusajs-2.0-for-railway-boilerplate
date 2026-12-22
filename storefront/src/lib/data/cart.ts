@@ -14,6 +14,7 @@ import { getRegion } from "./regions"
 import { listCartShippingMethods } from "./fulfillment"
 import { cleanPhone, isValidEmail, isValidPhone } from "@lib/util/checkout-validation"
 import { guestEmailFromPhone } from "@lib/util/guest-email"
+import { withRetry } from "@lib/util/with-retry"
 import { COD_LIMIT_MESSAGE, isCodOverLimit, getAllPaymentPromoCodes } from "@lib/constants"
 
 export const retrieveCart = cache(async function retrieveCart() {
@@ -23,8 +24,20 @@ export const retrieveCart = cache(async function retrieveCart() {
     return null
   }
 
-  return await sdk.store.cart
-    .retrieve(cartId, { fields: "+region,+region.countries,+payment_collection.payment_sessions,+completed_at" }, { next: { tags: ["cart"] }, ...(await getAuthHeaders()) })
+  const authHeaders = await getAuthHeaders()
+  // One retry with a timeout. Any failure here reads as "no cart": the
+  // checkout page then redirects to /cart, which says the cart is empty. A
+  // single slow or failed call (backend restart, deploy, load) used to send
+  // a buyer who tapped Check out to an empty cart.
+  return await withRetry(
+    () =>
+      sdk.store.cart.retrieve(
+        cartId,
+        { fields: "+region,+region.countries,+payment_collection.payment_sessions,+completed_at" },
+        { next: { tags: ["cart"] }, ...authHeaders }
+      ),
+    { retries: 1, timeoutMs: 8000 }
+  )
     // A completed cart already became an order (e.g. finished by the payment
     // webhook or the recovery job while the customer was away). Treat it as no
     // cart, so checkout can never take a second payment for it and the next
