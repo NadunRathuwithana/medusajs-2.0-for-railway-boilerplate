@@ -1,6 +1,7 @@
 import { Dialog, Transition } from "@headlessui/react"
 import { Button, clx } from "@medusajs/ui"
-import React, { Fragment, useMemo } from "react"
+import React, { Fragment, useEffect, useMemo, useState } from "react"
+import { createPortal } from "react-dom"
 
 import useToggleState from "@lib/hooks/use-toggle-state"
 import ChevronDown from "@modules/common/icons/chevron-down"
@@ -34,6 +35,12 @@ const MobileActions: React.FC<MobileActionsProps> = ({
   optionsDisabled,
 }) => {
   const { state, open, close } = useToggleState()
+  // Rendered into <body>: the product page wrappers keep a transform from
+  // their fade-in animation, which turns them into the containing block for
+  // position:fixed. Inside them the "sticky" bar sat mid-page, so phone
+  // buyers landing from an ad never saw a price or Add to Cart on screen.
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => setMounted(true), [])
 
   const price = getProductPrice({
     product: product,
@@ -52,7 +59,9 @@ const MobileActions: React.FC<MobileActionsProps> = ({
   const canAdd = !!variant && !!inStock && !isAdding && !optionsDisabled && !!selectedPrice
   const needsOptions = !variant && (product.variants?.length ?? 0) > 1
 
-  return (
+  if (!mounted) return null
+
+  return createPortal(
     <>
       {/* Sticky Add to Cart on phones once the main button scrolls away */}
       <div
@@ -146,7 +155,8 @@ const MobileActions: React.FC<MobileActionsProps> = ({
           </div>
         </Dialog>
       </Transition>
-    </>
+    </>,
+    document.body
   )
 }
 

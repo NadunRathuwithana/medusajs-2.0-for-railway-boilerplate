@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
+import Image from "next/image"
 import { clx } from "@medusajs/ui"
 import { Addon } from "@lib/data/addons"
 import { convertToLocale } from "@lib/util/money"
@@ -81,8 +82,9 @@ export default function AddonPicker({
                   "border border-gray-200 hover:border-gray-300": !on,
                 })}>
                 {a.image && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={a.image} alt={a.name} className="h-full w-full object-cover" loading="lazy" />
+                  // Resized by the image optimizer: the source files are 2048px
+                  // (about 1.8 MB each) for a 104px tile.
+                  <Image src={a.image} alt={a.name} fill sizes="104px" className="object-cover" />
                 )}
                 <span className={clx("absolute top-1.5 right-1.5 flex h-5 w-5 items-center justify-center rounded-full text-[11px] transition-colors", {
                   "bg-black text-white": on,

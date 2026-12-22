@@ -1,6 +1,7 @@
 "use client"
 
 import { useRouter } from "next/navigation"
+import Image from "next/image"
 import { useEffect, useRef, useState } from "react"
 import { clx } from "@medusajs/ui"
 import { Packing as PackingData, PackingOption } from "@lib/data/addons"
@@ -76,10 +77,9 @@ export default function Packing({ cart, packing }: { cart: any; packing: Packing
                   on ? "border-black bg-white" : "border-gray-200 bg-white hover:border-gray-300")}>
                   <button type="button" onClick={() => o.image && setZoom(o)} disabled={!o.image}
                     aria-label={`View ${o.name}`}
-                    className="h-11 w-11 shrink-0 overflow-hidden rounded-lg border border-gray-100 bg-gray-50 cursor-zoom-in">
+                    className="relative h-11 w-11 shrink-0 overflow-hidden rounded-lg border border-gray-100 bg-gray-50 cursor-zoom-in">
                     {o.image && (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={o.image} alt={o.name} className="h-full w-full object-cover" />
+                      <Image src={o.image} alt={o.name} fill sizes="44px" className="object-cover" />
                     )}
                   </button>
                   <button type="button" onClick={() => toggle(o.id)} aria-pressed={on}

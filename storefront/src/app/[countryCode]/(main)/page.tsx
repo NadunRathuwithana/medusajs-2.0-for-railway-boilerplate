@@ -1,5 +1,6 @@
 import { canonical } from "@lib/util/site"
 import { Metadata } from "next"
+import { notFound } from "next/navigation"
 
 import Hero from "@modules/home/components/hero"
 import PopularProducts from "@modules/home/components/popular-products"
@@ -30,6 +31,10 @@ export default async function Home({
   searchParams: Promise<{ page?: string }>
 }) {
   const { countryCode } = await params
+  // Scanner requests like /apple-touch-icon.png, /sitemap_index.xml or /api
+  // land here as a "country code" (the middleware skips file-like paths) and
+  // each one used to fire the full homepage backend fetch, then error.
+  if (!/^[a-z]{2}$/i.test(countryCode)) notFound()
   const { page } = await searchParams
   const pageNumber = page ? parseInt(page) : 1
 
