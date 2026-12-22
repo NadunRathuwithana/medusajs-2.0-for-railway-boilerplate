@@ -7,7 +7,10 @@
 // placeOrder() anyway.
 
 const PHONE_PATTERN = /^(0\d{9}|(\+94|94)\d{9})$/
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+// Same rule as Medusa's cart validator (zod 3.25 .email()). Anything looser
+// ("nadun@gmail.c" while typing) passed here but made the backend reject the
+// whole address save.
+const EMAIL_PATTERN = /^(?!\.)(?!.*\.\.)([A-Z0-9_'+\-\.]*)[A-Z0-9_+-]@([A-Z0-9][A-Z0-9\-]*\.)+[A-Z]{2,}$/i
 
 export function cleanPhone(val: string): string {
   if (!val) return ""
