@@ -36,20 +36,21 @@ function isAddressComplete(address?: {
   country_code?: string | null
   phone?: string | null
 } | null): boolean {
+  // Last name and postal code are optional: many buyers don't know their
+  // postal code, and the courier books by city.
   return !!(
     address?.first_name &&
-    address?.last_name &&
     address?.address_1 &&
     address?.city &&
-    address?.postal_code &&
     address?.country_code &&
     isValidPhone(address?.phone)
   )
 }
 
 /**
- * True when the cart has a valid email plus complete shipping and billing
- * addresses (name, address line, city, postal code, country, valid phone).
+ * True when the cart has an email (a real one, or the phone-based guest
+ * placeholder saved when the box was left empty) plus complete shipping and
+ * billing addresses (first name, address line, city, country, valid phone).
  * Does not check shipping method — see isCheckoutIncomplete for that.
  */
 export function isCartAddressesComplete(cart: any): boolean {
@@ -91,12 +92,10 @@ export function isAddressFormDataComplete(fd: FormData, prefix: string): boolean
   const get = (key: string) => ((fd.get(`${prefix}.${key}`) as string) || "").trim()
   return !!(
     get("first_name") &&
-    get("last_name") &&
     get("address_1") &&
-    get("city") &&
     // The city box nudges customers to pick from the list but never blocks an
     // order: an unpicked city is caught in Ops before the parcel is booked.
-    get("postal_code") &&
+    get("city") &&
     get("country_code") &&
     isValidPhone(get("phone"))
   )
@@ -106,7 +105,8 @@ export function isAddressesFormComplete(fd: FormData): boolean {
   const email = ((fd.get("email") as string) || "").trim()
   const sameAsBilling = fd.get("same_as_billing") === "on"
 
-  if (!isValidEmail(email)) return false
+  // Email is optional (COD buyers often have none); if typed it must be valid.
+  if (email && !isValidEmail(email)) return false
   if (!isAddressFormDataComplete(fd, "shipping_address")) return false
   // Optional second phone: empty is fine, but if typed it must be valid.
   const phone2 = ((fd.get("shipping_address.phone_2") as string) || "").trim()

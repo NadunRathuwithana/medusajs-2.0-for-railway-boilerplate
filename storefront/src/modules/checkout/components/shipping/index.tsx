@@ -104,7 +104,25 @@ const Shipping: React.FC<ShippingProps> = ({
         </h2>
       </div>
       
-      {isAddressSet ? (
+      {isAddressSet && !availableShippingMethods?.length ? (
+        // Used to render an empty list, which left Place order disabled with
+        // no explanation.
+        <div className="pb-4" role="alert" data-testid="delivery-options-unavailable">
+          <div className="bg-amber-50 p-4 rounded-2xl border border-amber-200 text-amber-900 text-[15px]">
+            <p className="font-medium">We couldn't load delivery options right now.</p>
+            <p className="mt-1">
+              <button type="button" className="underline font-medium" onClick={() => window.location.reload()}>
+                Refresh the page
+              </button>{" "}
+              to try again, or order on{" "}
+              <a href="https://wa.me/94779497859" target="_blank" rel="noopener noreferrer" className="underline font-medium">
+                WhatsApp
+              </a>
+              . Your cart is saved.
+            </p>
+          </div>
+        </div>
+      ) : isAddressSet ? (
         <div data-testid="delivery-options-container">
           <div className="pb-4">
             <RadioGroup value={selectedShippingMethod?.id ?? ""} onChange={set} className="flex flex-col gap-2">

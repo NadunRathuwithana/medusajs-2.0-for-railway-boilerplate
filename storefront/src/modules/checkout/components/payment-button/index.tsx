@@ -12,6 +12,21 @@ import { isKoko, isManual, isMintpay, isOnepay, isPaypal, isStripe } from "@lib/
 import { useLiveCheckout } from "@modules/checkout/context/live-checkout-context"
 import { clx } from "@medusajs/ui"
 
+// Next.js hides thrown server-action messages in production ("An error
+// occurred in the Server Components render..."), so the customer saw a
+// meaningless line. Keep our own messages (stock, COD limit, phone), replace
+// the hidden ones with something they can act on.
+const ORDER_FAILED_MESSAGE =
+  "We couldn't place your order. Please try again, or message us on WhatsApp (077 949 7859) and we'll take it for you."
+const friendlyOrderError = (err: any): string => {
+  const msg = String(err?.message ?? "").trim()
+  if (!msg || /server components render|digest|unexpected|fetch failed|network/i.test(msg)) {
+    return ORDER_FAILED_MESSAGE
+  }
+  return msg
+}
+
+
 type PaymentButtonProps = {
   cart: HttpTypes.StoreCart
   "data-testid": string
@@ -233,11 +248,15 @@ const StripePaymentButton = ({
         return
       }
       await placeOrder()
+      // placeOrder redirects on success, so reaching here means the cart
+      // could not be completed. This used to fail with no message.
+      setErrorMessage(ORDER_FAILED_MESSAGE)
+      setSubmitting(false)
     } catch (err: any) {
       if (err?.message?.includes("NEXT_REDIRECT") || err?.digest?.startsWith("NEXT_REDIRECT")) {
         throw err
       }
-      setErrorMessage(err.message)
+      setErrorMessage(friendlyOrderError(err))
       setSubmitting(false)
     }
   }
@@ -350,11 +369,15 @@ const PayPalPaymentButton = ({
         return
       }
       await placeOrder()
+      // placeOrder redirects on success, so reaching here means the cart
+      // could not be completed. This used to fail with no message.
+      setErrorMessage(ORDER_FAILED_MESSAGE)
+      setSubmitting(false)
     } catch (err: any) {
       if (err?.message?.includes("NEXT_REDIRECT") || err?.digest?.startsWith("NEXT_REDIRECT")) {
         throw err
       }
-      setErrorMessage(err.message)
+      setErrorMessage(friendlyOrderError(err))
       setSubmitting(false)
     }
   }
@@ -430,11 +453,15 @@ const ManualTestPaymentButton = ({
         return
       }
       await placeOrder()
+      // placeOrder redirects on success, so reaching here means the cart
+      // could not be completed. This used to fail with no message.
+      setErrorMessage(ORDER_FAILED_MESSAGE)
+      setSubmitting(false)
     } catch (err: any) {
       if (err?.message?.includes("NEXT_REDIRECT") || err?.digest?.startsWith("NEXT_REDIRECT")) {
         throw err
       }
-      setErrorMessage(err.message)
+      setErrorMessage(friendlyOrderError(err))
       setSubmitting(false)
     }
   }

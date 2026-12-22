@@ -4,6 +4,7 @@ import { Dialog, Transition } from "@headlessui/react"
 import { usePathname } from "next/navigation"
 import { Fragment, useEffect, useRef, useState, useTransition } from "react"
 import { convertToLocale } from "@lib/util/money"
+import { liveOffers } from "@lib/offers"
 import { HttpTypes } from "@medusajs/types"
 import DeleteButton from "@modules/common/components/delete-button"
 import LineItemOptions from "@modules/common/components/line-item-options"
@@ -183,6 +184,19 @@ const CartDropdown = ({
                     {cartState &&
                       productItems.length > 0 && (
                         <div className="border-t border-gray-100 bg-[#fafafa] flex flex-col pb-8 pt-6 px-8 relative z-20">
+                          {/* Offers from the ads, repeated where people decide */}
+                          {liveOffers().length > 0 && (
+                            <ul className="mb-4 flex flex-col gap-1 text-[13px] text-green-800" data-testid="cart-offers">
+                              {liveOffers().map((o) => (
+                                <li key={o.key} className="flex items-center gap-2">
+                                  <span className="bg-green-100 text-green-700 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider shrink-0">
+                                    {o.badge}
+                                  </span>
+                                  <span>{o.key === "mintpay" ? "with Mintpay, taken off by Mintpay" : "with selected bank cards, applied by your bank"}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          )}
                           {/* Subtotal */}
                           <div className="flex justify-between items-start mb-6">
                             <p className="text-sm text-gray-600 max-w-[180px] leading-relaxed">

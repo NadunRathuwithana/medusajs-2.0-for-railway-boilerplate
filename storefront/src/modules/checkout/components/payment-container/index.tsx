@@ -7,6 +7,7 @@ import Radio from "@modules/common/components/radio"
 
 import PaymentTest from "../payment-test"
 import { isManual, isKoko, getPaymentPromoInfo } from "@lib/constants"
+import { getPaymentOffer } from "@lib/offers"
 
 type PaymentContainerProps = {
   paymentProviderId: string
@@ -28,6 +29,7 @@ const PaymentContainer: React.FC<PaymentContainerProps> = ({
   const isDevelopment = process.env.NODE_ENV === "development"
   const isSelected = selectedPaymentOptionId === paymentProviderId
   const promoInfo = getPaymentPromoInfo(paymentProviderId)
+  const offer = getPaymentOffer(paymentProviderId)
 
   return (
     <>
@@ -73,6 +75,14 @@ const PaymentContainer: React.FC<PaymentContainerProps> = ({
             <span className="text-xs text-gray-500">
               Instant discount applied at checkout
             </span>
+          </div>
+        )}
+        {offer && (
+          <div className="pl-9 flex items-start gap-x-2" data-testid="payment-option-offer">
+            <span className="bg-green-100 text-green-700 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider shrink-0 mt-px">
+              {offer.badge}
+            </span>
+            <span className="text-xs text-gray-600 leading-snug">{offer.text}</span>
           </div>
         )}
         {note && (

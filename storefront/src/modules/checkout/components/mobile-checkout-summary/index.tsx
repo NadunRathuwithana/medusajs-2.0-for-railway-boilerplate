@@ -28,6 +28,18 @@ const MobileCheckoutSummary = ({ cart, packing }: { cart: any; packing?: any }) 
         </div>
         <span className="font-bold text-[18px] text-gray-900">{total}</span>
       </button>
+      {/* The promo code box lives inside the collapsed summary; on phones
+          nobody found it. One tap opens the summary at the code box. */}
+      {!isOpen && (
+        <button
+          type="button"
+          onClick={() => setIsOpen(true)}
+          className="w-full text-left px-5 py-3 text-[13px] text-gray-700 underline underline-offset-2 border-t border-gray-100"
+          data-testid="mobile-promo-code-link"
+        >
+          Have a promo code?
+        </button>
+      )}
 
       <div 
         className={`transition-all duration-500 ease-in-out overflow-hidden ${

@@ -65,18 +65,11 @@ const BillingAddress = ({ cart }: { cart: HttpTypes.StoreCart | null }) => {
         />
         <Input
           label="Last name"
-          placeholder="e.g. Silva"
+          placeholder="Optional"
           name="billing_address.last_name"
           autoComplete="family-name"
           value={formData["billing_address.last_name"] || ""}
           onChange={handleChange}
-          onBlur={handleBlur}
-          error={fieldError(
-            "billing_address.last_name",
-            !!formData["billing_address.last_name"],
-            "Last name is required"
-          )}
-          required
           data-testid="billing-last-name-input"
         />
         <Input
@@ -108,18 +101,11 @@ const BillingAddress = ({ cart }: { cart: HttpTypes.StoreCart | null }) => {
         />
         <Input
           label="Postal code"
-          placeholder="e.g. 00300"
+          placeholder="Optional"
           name="billing_address.postal_code"
           autoComplete="postal-code"
           value={formData["billing_address.postal_code"] || ""}
           onChange={handleChange}
-          onBlur={handleBlur}
-          error={fieldError(
-            "billing_address.postal_code",
-            !!formData["billing_address.postal_code"],
-            "Postal code is required"
-          )}
-          required
           data-testid="billing-postal-input"
         />
         <Input

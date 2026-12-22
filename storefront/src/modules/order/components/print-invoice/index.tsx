@@ -1,4 +1,5 @@
 import { HttpTypes } from "@medusajs/types"
+import { isGuestPlaceholderEmail } from "@lib/util/guest-email"
 import { isManual, paymentInfoMap } from "@lib/constants"
 
 /**
@@ -67,7 +68,7 @@ export default function PrintInvoice({ order }: { order: HttpTypes.StoreOrder })
   const method = paymentLabel(providerId)
 
   const ship = o.shipping_address || {}
-  const name = [ship.first_name, ship.last_name].filter(Boolean).join(" ") || o.email
+  const name = [ship.first_name, ship.last_name].filter(Boolean).join(" ") || (isGuestPlaceholderEmail(o.email) ? "" : o.email)
   const phone = ship.phone || o.billing_address?.phone || o.metadata?.contact_phone
   const phone2 = o.metadata?.contact_phone_2
   const address = [ship.address_1, ship.address_2, [ship.city, ship.postal_code].filter(Boolean).join(" ")]
@@ -158,7 +159,7 @@ export default function PrintInvoice({ order }: { order: HttpTypes.StoreOrder })
               <div style={label}>BILL TO</div>
               <div style={{ fontSize: 15, fontWeight: 700 }}>{name}</div>
               {phone && <div style={{ fontSize: 13, color: MUTED, marginTop: 3 }}>{phone}{phone2 ? ` / ${phone2}` : ""}</div>}
-              {o.email && <div style={{ fontSize: 13, color: MUTED, marginTop: 3 }}>{o.email}</div>}
+              {o.email && !isGuestPlaceholderEmail(o.email) && <div style={{ fontSize: 13, color: MUTED, marginTop: 3 }}>{o.email}</div>}
               {address && (
                 <div style={{ fontSize: 13, color: MUTED, marginTop: 3, maxWidth: 260, lineHeight: 1.5, whiteSpace: "pre-line" }}>
                   {address}

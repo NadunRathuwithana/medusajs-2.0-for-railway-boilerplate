@@ -3,6 +3,7 @@ import { AbstractNotificationProviderService, MedusaError } from '@medusajs/fram
 import { Resend, CreateEmailOptions } from 'resend'
 import { ReactNode } from 'react'
 import { generateEmailTemplate } from '../templates'
+import { isGuestPlaceholderEmail } from '../../../lib/guest-email'
 
 type InjectedDependencies = {
   logger: Logger
@@ -47,6 +48,10 @@ export class ResendNotificationService extends AbstractNotificationProviderServi
   ): Promise<NotificationTypes.ProviderSendNotificationResultsDTO> {
     if (!notification) {
       throw new MedusaError(MedusaError.Types.INVALID_DATA, `No notification information provided`)
+    }
+    if (isGuestPlaceholderEmail(notification.to)) {
+      this.logger_.info(`[Resend] Skipped "${notification.template}": customer gave no email`)
+      return {}
     }
     if (notification.channel === 'sms') {
       throw new MedusaError(MedusaError.Types.INVALID_DATA, `SMS notification not supported`)

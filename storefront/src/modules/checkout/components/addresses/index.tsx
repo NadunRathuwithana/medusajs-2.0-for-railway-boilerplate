@@ -3,7 +3,7 @@
 import { CheckCircleSolid } from "@medusajs/icons"
 import { useToggleState } from "@medusajs/ui"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
-import { useEffect, useRef } from "react"
+import { useEffect, useRef, useState } from "react"
 import debounce from "lodash/debounce"
 
 import { setAddresses } from "@lib/data/cart"
@@ -34,11 +34,14 @@ const Addresses = ({
   )
 
   // Per-field red-border errors (see ShippingAddress/BillingAddress) and the
-  // Review step's banner near "Place order" cover error display now — this
-  // action's own message is intentionally not rendered here anymore.
+  // Review step's banner near "Place order" cover field errors. A failed save
+  // (server or network) is shown below the form via saveError.
   const [, formAction] = useActionState(setAddresses, null)
 
   const formRef = useRef<HTMLFormElement>(null)
+  // A failed save used to be silent: no address, no delivery, a disabled
+  // Place order and no message. Now the customer sees what to do.
+  const [saveError, setSaveError] = useState<string | null>(null)
   const { setAddressesComplete, registerFlush } = useLiveCheckout()
 
   // Edits are auto-saved shortly after typing stops. `dirty` tracks edits that
@@ -62,11 +65,22 @@ const Addresses = ({
     dirty.current = false
     const run = (async () => {
       try {
-        await setAddresses(null, new FormData(formRef.current!))
-        lastSaved.current = snap
-      } catch (e) {
+        // setAddresses returns an error message instead of throwing.
+        const err = await setAddresses(null, new FormData(formRef.current!))
+        if (typeof err === "string" && err) {
+          console.error("[checkout] address save failed:", err)
+          dirty.current = true
+          lastSaved.current = null
+          setSaveError(err)
+        } else {
+          lastSaved.current = snap
+          setSaveError(null)
+        }
+      } catch (e: any) {
+        console.error("[checkout] address save failed:", e?.message)
         dirty.current = true
         lastSaved.current = null
+        setSaveError(e?.message || "save failed")
       }
     })()
     inflight.current = run
@@ -134,6 +148,26 @@ const Addresses = ({
             )}
           </div>
         </form>
+      {saveError && (
+        <div
+          role="alert"
+          className="mt-2 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-[14px] text-rose-800"
+          data-testid="address-save-error"
+        >
+          <p className="font-medium">We couldn't save your delivery details.</p>
+          <p className="mt-1">
+            Check your connection and{" "}
+            <button type="button" className="underline font-medium" onClick={() => saveNow(true)}>
+              try again
+            </button>
+            , or order on{" "}
+            <a href="https://wa.me/94779497859" target="_blank" rel="noopener noreferrer" className="underline font-medium">
+              WhatsApp
+            </a>
+            .
+          </p>
+        </div>
+      )}
       <div className="h-px w-full bg-gray-100 my-5" />
     </div>
   )

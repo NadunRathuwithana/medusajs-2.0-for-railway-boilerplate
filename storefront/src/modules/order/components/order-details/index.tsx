@@ -1,6 +1,7 @@
 "use client"
 
 import { HttpTypes } from "@medusajs/types"
+import { isGuestPlaceholderEmail } from "@lib/util/guest-email"
 import PrintInvoice from "@modules/order/components/print-invoice"
 
 type OrderDetailsProps = {
@@ -34,8 +35,12 @@ const OrderDetails = ({ order, showStatus }: OrderDetailsProps) => {
             </svg>
           </div>
           <div>
-            <p className="text-xs text-gray-400 font-medium uppercase tracking-wider mb-0.5">Confirmation sent to</p>
-            <p className="text-sm font-semibold text-gray-900" data-testid="order-email">{order.email}</p>
+            <p className="text-xs text-gray-400 font-medium uppercase tracking-wider mb-0.5">
+              {isGuestPlaceholderEmail(order.email) ? "We'll contact you on" : "Confirmation sent to"}
+            </p>
+            <p className="text-sm font-semibold text-gray-900" data-testid="order-email">
+              {isGuestPlaceholderEmail(order.email) ? order.shipping_address?.phone || "your mobile number" : order.email}
+            </p>
           </div>
         </div>
         

@@ -8,6 +8,7 @@ import AddressSelect from "../address-select"
 import CountrySelect from "../country-select"
 import CityCombobox from "../city-combobox"
 import { isValidEmail, isValidPhone, cleanPhone } from "@lib/util/checkout-validation"
+import { visibleEmail } from "@lib/util/guest-email"
 
 const ShippingAddress = ({
   customer,
@@ -73,10 +74,12 @@ const ShippingAddress = ({
         }
       })
 
-    email &&
+    // The phone-based guest placeholder is never shown in the email box.
+    const shownEmail = visibleEmail(email)
+    shownEmail &&
       setFormData((prevState: Record<string, any>) => ({
         ...prevState,
-        email: keepTyped && prevState.email ? prevState.email : email,
+        email: keepTyped && prevState.email ? prevState.email : shownEmail,
       }))
   }
 
@@ -152,18 +155,11 @@ const ShippingAddress = ({
         />
         <Input
           label="Last name"
-          placeholder="e.g. Silva"
+          placeholder="Optional"
           name="shipping_address.last_name"
           autoComplete="family-name"
           value={formData["shipping_address.last_name"] || ""}
           onChange={handleChange}
-          onBlur={handleBlur}
-          error={fieldError(
-            "shipping_address.last_name",
-            !!formData["shipping_address.last_name"],
-            "Last name is required"
-          )}
-          required
           data-testid="shipping-last-name-input"
         />
         <Input
@@ -195,18 +191,11 @@ const ShippingAddress = ({
         />
         <Input
           label="Postal code"
-          placeholder="e.g. 00300"
+          placeholder="Optional"
           name="shipping_address.postal_code"
           autoComplete="postal-code"
           value={formData["shipping_address.postal_code"] || ""}
           onChange={handleChange}
-          onBlur={handleBlur}
-          error={fieldError(
-            "shipping_address.postal_code",
-            !!formData["shipping_address.postal_code"],
-            "Postal code is required"
-          )}
-          required
           data-testid="shipping-postal-code-input"
         />
         <CityCombobox
@@ -263,7 +252,7 @@ const ShippingAddress = ({
       <div className="grid grid-cols-2 gap-4 mb-4">
         <Input
           label="Email"
-          placeholder="you@example.com"
+          placeholder="Optional, for your order updates"
           name="email"
           type="email"
           autoComplete="email"
@@ -272,10 +261,9 @@ const ShippingAddress = ({
           onBlur={handleBlur}
           error={fieldError(
             "email",
-            isValidEmail(formData.email),
-            "Enter a valid email address"
+            !formData.email || isValidEmail(formData.email),
+            "Enter a valid email address or leave it empty"
           )}
-          required
           wrapperClassName="col-span-2"
           data-testid="shipping-email-input"
         />

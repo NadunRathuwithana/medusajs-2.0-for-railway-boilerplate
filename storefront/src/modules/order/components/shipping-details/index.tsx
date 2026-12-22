@@ -1,4 +1,5 @@
 import { HttpTypes } from "@medusajs/types"
+import { isGuestPlaceholderEmail } from "@lib/util/guest-email"
 
 type ShippingDetailsProps = {
   order: HttpTypes.StoreOrder
@@ -35,7 +36,7 @@ const ShippingDetails = ({ order }: ShippingDetailsProps) => {
         {(order.metadata as any)?.contact_phone_2 && (
           <p className="text-sm text-gray-900">{(order.metadata as any).contact_phone_2}</p>
         )}
-        <p className="text-sm text-gray-500">{order.email}</p>
+        {!isGuestPlaceholderEmail(order.email) && <p className="text-sm text-gray-500">{order.email}</p>}
       </div>
     </div>
   )

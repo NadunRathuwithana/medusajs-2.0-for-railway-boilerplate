@@ -1,5 +1,6 @@
 import * as bizSdk from 'facebook-nodejs-business-sdk'
 import { ParamBuilder, PII_DATA_TYPE } from 'capi-param-builder-nodejs'
+import { isGuestPlaceholderEmail } from './guest-email'
 
 const accessToken = process.env.META_CONVERSIONS_API_ACCESS_TOKEN
 const pixelId = process.env.META_PIXEL_ID
@@ -47,7 +48,7 @@ export const sendPurchaseEvent = async (order: any) => {
   try {
     const userData = new UserData()
 
-    if (order.email) {
+    if (order.email && !isGuestPlaceholderEmail(order.email)) {
       userData.setEmails([hashPII(order.email, PII_DATA_TYPE.EMAIL)])
     }
     if (order.shipping_address?.phone) {

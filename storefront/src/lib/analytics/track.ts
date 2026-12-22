@@ -1,5 +1,7 @@
 "use client"
 
+import { isGuestPlaceholderEmail } from "@lib/util/guest-email"
+
 const isClient = typeof window !== "undefined"
 
 // Meta Pixel rejects any currency that isn't an uppercase 3-letter ISO 4217
@@ -48,7 +50,7 @@ export const setMetaUserData = (src: {
   if (!isClient || !window.fbq || !PIXEL_ID) return
   const data: Record<string, string> = {}
   const put = (k: string, v?: string) => { if (v) data[k] = v }
-  put("em", clean(src.email))
+  put("em", isGuestPlaceholderEmail(src.email) ? undefined : clean(src.email))
   put("ph", normalizePhone(src.phone))
   put("fn", clean(src.first_name))
   put("ln", clean(src.last_name))

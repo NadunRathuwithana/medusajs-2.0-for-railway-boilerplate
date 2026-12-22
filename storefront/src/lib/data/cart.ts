@@ -13,6 +13,7 @@ import { getProductsById } from "./products"
 import { getRegion } from "./regions"
 import { listCartShippingMethods } from "./fulfillment"
 import { cleanPhone, isValidPhone } from "@lib/util/checkout-validation"
+import { guestEmailFromPhone } from "@lib/util/guest-email"
 import { COD_LIMIT_MESSAGE, isCodOverLimit, getAllPaymentPromoCodes } from "@lib/constants"
 
 export const retrieveCart = cache(async function retrieveCart() {
@@ -517,6 +518,18 @@ export async function setAddresses(currentState: unknown, formData: FormData) {
       // copied to order metadata), so the number is never lost even if the
       // address record is.
       if (data.shipping_address.phone) data.metadata = { contact_phone: data.shipping_address.phone }
+      // Email is optional at checkout. Left empty, store a phone-based
+      // placeholder so Medusa and the gateways still get an email field
+      // (the backend never mails it). Nothing to store yet without a phone.
+      {
+        const typedEmail = String(formData.get("email") ?? "").trim()
+        if (typedEmail) data.email = typedEmail
+        else {
+          const placeholder = guestEmailFromPhone(data.shipping_address.phone)
+          if (placeholder) data.email = placeholder
+          else delete data.email
+        }
+      }
       // Optional second number (blank clears it).
       const phone2 = cleanPhone(String(formData.get("shipping_address.phone_2") ?? ""))
       data.metadata = { ...(data.metadata || {}), contact_phone_2: isValidPhone(phone2) ? phone2 : "" }

@@ -1,5 +1,6 @@
 import { convertToLocale } from "@lib/util/money"
 import { clx } from "@medusajs/ui"
+import { getOffer } from "@lib/offers"
 
 type BnplProviderKey = "koko" | "mintpay"
 
@@ -33,6 +34,9 @@ export default function BnplWidget({
   if (!price || providers.length === 0) return null
 
   const installment = convertToLocale({ amount: price / 3, currency_code: currencyCode })
+  // While the Mintpay 20% offer runs it replaces the cashback line, so the
+  // site says what the ad says.
+  const mintpayOffer = getOffer("mintpay")
 
   return (
     <div
@@ -47,7 +51,10 @@ export default function BnplWidget({
           <div key={key} className="flex flex-wrap items-center gap-1">
             <span className="text-gray-500">
               or 3 X <span className="font-bold">{installment}</span>
-              {key === "mintpay" && MINTPAY_CASHBACK_PERCENT && ` or ${MINTPAY_CASHBACK_PERCENT}% cashback`} with
+              {key === "mintpay" && mintpayOffer
+                ? `, flat 20% off`
+                : key === "mintpay" && MINTPAY_CASHBACK_PERCENT && ` or ${MINTPAY_CASHBACK_PERCENT}% cashback`}{" "}
+              with
             </span>
             <img
               src={logo.src}

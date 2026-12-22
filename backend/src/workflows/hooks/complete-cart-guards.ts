@@ -2,12 +2,12 @@ import { completeCartWorkflow } from "@medusajs/medusa/core-flows"
 import { MedusaError, ContainerRegistrationKeys } from "@medusajs/framework/utils"
 
 const COD_PROVIDER = "pp_system_default"
-const COD_MAX_LKR = 8000
+const COD_MAX_LKR = 12000
 const CARD_PROMO = "CARD_5"
 
 /**
  * Server-side guards that used to live only in the storefront:
- *  - COD is capped at LKR 8,000
+ *  - COD is capped at LKR 12,000
  *  - the card-only CARD_5 promo cannot ride on a non-card order
  * A direct /store/carts/:id/complete call can no longer bypass them.
  */
@@ -35,7 +35,7 @@ completeCartWorkflow.hooks.validate(async ({ cart }, { container }) => {
   if (onlyCod && Number(c.total) > COD_MAX_LKR) {
     throw new MedusaError(
       MedusaError.Types.NOT_ALLOWED,
-      "Cash on delivery is available for orders up to LKR 8,000. Please choose another payment method."
+      "Cash on delivery is available for orders up to LKR 12,000. Please choose another payment method."
     )
   }
 

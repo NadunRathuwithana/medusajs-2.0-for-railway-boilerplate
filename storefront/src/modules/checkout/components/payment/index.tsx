@@ -44,7 +44,7 @@ const Payment = ({
     activeSession?.provider_id ?? ""
   )
 
-  // COD is capped at LKR 8,000 (order total incl. delivery).
+  // COD is capped at LKR 12,000 (order total incl. delivery).
   const codBlocked = isCodOverLimit(cart?.total)
 
   // Auto-select COD (pp_system_default) if available, otherwise fallback to the first available method

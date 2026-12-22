@@ -4,6 +4,7 @@ import nodemailer, { Transporter, SendMailOptions } from 'nodemailer'
 import { render } from '@react-email/render'
 import React, { ReactNode } from 'react'
 import { generateEmailTemplate } from '../templates'
+import { isGuestPlaceholderEmail } from '../../../lib/guest-email'
 
 type InjectedDependencies = {
   logger: Logger
@@ -78,6 +79,10 @@ export class SmtpNotificationService extends AbstractNotificationProviderService
         MedusaError.Types.INVALID_DATA,
         'No notification information provided'
       )
+    }
+    if (isGuestPlaceholderEmail(notification.to)) {
+      this.logger_.info(`[SMTP] Skipped "${notification.template}": customer gave no email`)
+      return {}
     }
 
     if (notification.channel === 'sms') {
