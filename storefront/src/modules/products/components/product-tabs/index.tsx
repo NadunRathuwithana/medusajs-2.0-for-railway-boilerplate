@@ -75,8 +75,15 @@ type VariantDimensions = {
 
 const DescriptionTab = ({ product }: ProductTabsProps) => {
   const metadata = (product.metadata ?? {}) as ProductCustomMetadata
-  const hasStrapLength =
-    metadata.strap_length != null && !Number.isNaN(Number(metadata.strap_length))
+  // strap_length is inches (number) or a word such as "Adjustable".
+  const strapRaw = metadata.strap_length
+  const strapInches =
+    strapRaw != null && String(strapRaw).trim() !== "" && !Number.isNaN(Number(strapRaw))
+      ? Number(strapRaw)
+      : null
+  const strapText =
+    strapInches === null && typeof strapRaw === "string" && strapRaw.trim() ? strapRaw.trim() : null
+  const hasStrapLength = strapInches !== null || strapText !== null
 
   // Static (product-level) values are the default/fallback. Once a variant
   // is selected, its own weight/dimensions take over per-field — a variant
@@ -144,10 +151,16 @@ const DescriptionTab = ({ product }: ProductTabsProps) => {
               <div className="flex flex-col">
                 <span className="text-gray-500 font-medium text-xs">Strap Length</span>
                 <span className="font-medium text-gray-900 mt-0.5">
-                  {metadata.strap_length} in{" "}
-                  <span className="text-gray-500 font-normal">
-                    (≈ {inchesToCm(Number(metadata.strap_length))} cm)
-                  </span>
+                  {strapInches !== null ? (
+                    <>
+                      {strapInches} in{" "}
+                      <span className="text-gray-500 font-normal">
+                        (≈ {inchesToCm(strapInches)} cm)
+                      </span>
+                    </>
+                  ) : (
+                    strapText
+                  )}
                 </span>
               </div>
             )}

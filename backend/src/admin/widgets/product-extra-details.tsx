@@ -59,7 +59,13 @@ const ProductExtraDetailsWidget = ({ data }: DetailWidgetProps<AdminProduct>) =>
       await sdk.admin.product.update(data.id, {
         metadata: {
           ...(data.metadata ?? {}),
-          strap_length: strapLength === "" ? null : Number(strapLength),
+          // Inches as a number, or a word like "Adjustable".
+          strap_length:
+            strapLength.trim() === ""
+              ? null
+              : Number.isNaN(Number(strapLength))
+                ? strapLength.trim()
+                : Number(strapLength),
           size_chart_url: finalSizeChartUrl,
         },
       })
@@ -86,14 +92,12 @@ const ProductExtraDetailsWidget = ({ data }: DetailWidgetProps<AdminProduct>) =>
 
       <div className="px-6 py-4 flex flex-col gap-y-2">
         <Label htmlFor="strap-length" size="small" weight="plus">
-          Strap Length (in)
+          Strap Length (in, or "Adjustable")
         </Label>
         <Input
           id="strap-length"
-          type="number"
-          step="0.1"
-          min="0"
-          placeholder="e.g. 24"
+          type="text"
+          placeholder="e.g. 24 or Adjustable"
           value={strapLength}
           onChange={(e) => setStrapLength(e.target.value)}
           disabled={isSaving}
