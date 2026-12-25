@@ -238,11 +238,10 @@ export async function buildMetaCatalogFeedXml(container: MedusaContainer): Promi
         continue // Meta requires image_link — skip rather than emit an invalid item
       }
 
-      // Prefer SKU (merchant-controlled, stable across any future data
-      // migration) over the internal id, per the requirement — but Medusa's
-      // variant.id is itself a stable ULID that never changes post-creation,
-      // so it's a safe fallback when no SKU is set.
-      const id = variant.sku || variant.id
+      // Item id = variant id, the same id the Meta pixel sends as content_ids
+      // (AddToCart, InitiateCheckout, Purchase). Using the SKU here broke that
+      // match for every variant with a SKU. Medusa variant ids never change.
+      const id = variant.id
 
       items.push({
         id,

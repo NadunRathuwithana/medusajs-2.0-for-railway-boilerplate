@@ -89,6 +89,8 @@ function buildItemXml(product: HttpTypes.StoreProduct, variant: any): string | n
     .filter((url): url is string => !!url && url !== image)
     .slice(0, 10)
 
+  // id = variant id (matches the pixel/analytics item ids); SKU goes in mpn.
+  const itemId = variant.id!
   const sku = variant.sku || variant.id
   const productUrl = `${BASE_URL}/${FEED_COUNTRY_CODE}/products/${product.handle}`
   const availability = isVariantInStock(variant) ? "in stock" : "out of stock"
@@ -98,7 +100,7 @@ function buildItemXml(product: HttpTypes.StoreProduct, variant: any): string | n
 
   return `
     <item>
-      <g:id>${escapeXml(sku)}</g:id>
+      <g:id>${escapeXml(itemId)}</g:id>
       <title>${cdata(itemTitle)}</title>
       <description>${cdata(description)}</description>
       <link>${escapeXml(productUrl)}</link>
