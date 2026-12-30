@@ -54,19 +54,23 @@ const img = (src: string, alt: string, radius = "0") =>
   `<img src="${esc(src)}" alt="${esc(alt)}" width="100%" style="display:block;width:100%;height:auto;border:0;border-radius:${radius};">`
 const button = (href: string, label: string, pad = "4px 28px 32px") =>
   row(
-    `<a href="${esc(href)}" style="display:block;background:${INK};color:#ffffff;text-decoration:none;text-align:center;font-size:16px;font-weight:600;line-height:22px;padding:17px 20px;border-radius:40px;">${esc(label)}</a>`,
+    `<a href="${esc(href)}" style="display:block;background:${INK};border:1px solid ${MUTED};color:#ffffff;text-decoration:none;text-align:center;font-size:16px;font-weight:600;line-height:22px;padding:17px 20px;border-radius:40px;">${esc(label)}</a>`,
     `padding:${pad};`
   )
 const link = (href: string, inner: string) => `<a href="${esc(href)}" style="color:${INK};text-decoration:none;">${inner}</a>`
+/**
+ * The light background is part of the logo image, not a table colour: dark mode
+ * in Gmail and Outlook recolours backgrounds but never pictures, and the dark
+ * logo would vanish.
+ */
 const logo = (medium: string) =>
-  link(
-    `${STORE}/lk?${utm(medium, "logo")}`,
-    `<img src="${STORE}/cardle-premium-cotton-tote-bags-logo.png" alt="Cardle" width="112" style="display:block;margin:0 auto;border:0;">`
+  row(
+    link(`${STORE}/lk?${utm(medium, "logo")}`, `<img src="${STORE}/email/logo-light.png" alt="Cardle" width="100%" style="display:block;width:100%;height:auto;border:0;">`),
+    "padding:0;font-size:0;"
   )
-const plainHead = (medium: string) => row(logo(medium), "padding:28px 0 26px;")
-const hero = (medium: string, photo: string, alt: string, href: string, tint = "#ffffff") =>
-  row(logo(medium), `background:${tint};padding:28px 0 18px;`) +
-  row(link(href, img(emailImg(photo, 1200), alt)), `background:${tint};padding:0;font-size:0;`)
+const plainHead = (medium: string) => logo(medium) + gap(34)
+const hero = (medium: string, photo: string, alt: string, href: string) =>
+  logo(medium) + row(link(href, img(emailImg(photo, 1200), alt)), "padding:0;font-size:0;")
 
 const price = (x: { price: number; original?: number | null }) =>
   `${rs(x.price)}${x.original && x.original > x.price ? ` <span style="color:${MUTED};text-decoration:line-through;font-weight:400;">${rs(x.original)}</span>` : ""}`
@@ -117,7 +121,7 @@ export function welcomeEmail(o: { firstName?: string | null; code: string; perce
   const subject = `Your ${o.percent}% off is inside`
   const preheader = "Welcome to Cardle. Here is your code."
   const body =
-    hero(m, PHOTO.welcome, "Woman carrying a Cardle tote", shopUrl(m, "hero"), "#e4d9f3") +
+    hero(m, PHOTO.welcome, "Woman carrying a Cardle tote", shopUrl(m, "hero")) +
     gap(34) +
     h1(greet(o.firstName, "welcome to Cardle")) +
     p("We make big, tough cotton canvas bags, stitched here in Sri Lanka. One bag that carries everything, so you can stop carrying three.") +
@@ -268,11 +272,11 @@ export function careEmail(o: { firstName?: string | null; unsubscribe: string })
   const subject = "How is your new bag?"
   const preheader = "How to care for your Cardle, so it stays by your side for years."
   const cell = ([k, a, b]: [string, string, string]) =>
-    `<td width="50%" valign="top" align="center" style="${F}color:${INK};padding:0 8px 28px;"><img src="${STORE}/email/care-${k}.png" alt="" width="68" height="68" style="display:block;margin:0 auto 10px;border:0;"><div style="font-size:16px;line-height:21px;font-weight:700;">${a}</div><div style="font-size:14px;line-height:20px;">${b}</div></td>`
+    `<td width="50%" valign="top" align="center" style="${F}color:${INK};padding:0 8px 28px;"><img src="${STORE}/email/care-${k}-v2.png" alt="" width="84" height="84" style="display:block;margin:0 auto 10px;border:0;"><div style="font-size:16px;line-height:21px;font-weight:700;">${a}</div><div style="font-size:14px;line-height:20px;">${b}</div></td>`
   let rows = ""
   for (let i = 0; i < CARE.length; i += 2) rows += `<tr>${cell(CARE[i])}${cell(CARE[i + 1])}</tr>`
   const body =
-    hero(m, PHOTO.care, "Woman with an Anchor Tote on her shoulder", shopUrl(m, "hero"), "#eeebf8") +
+    hero(m, PHOTO.care, "Woman with an Anchor Tote on her shoulder", shopUrl(m, "hero")) +
     gap(34) +
     h1(subject) +
     p(`${greet(o.firstName, "your Cardle bag is crafted from 100% cotton canvas.")} With a little gentle care, it only grows softer and more beautiful with time.`) +
@@ -302,7 +306,7 @@ export function nextBagEmail(o: { firstName?: string | null; pick: EmailProduct 
     ? greet(o.firstName, "your Cardle does the heavy days. For the light ones there is Shift: a small canvas crossbody that leaves both hands free.")
     : `${greet(o.firstName, `we think ${esc(o.pick.title)} would get along with the Cardle you have.`)}${o.pick.subtitle ? ` ${esc(o.pick.subtitle.replace(/\.?$/, "."))}` : ""}`
   const body =
-    hero(m, shift ? PHOTO.shift : o.pick.thumbnail || PHOTO.welcome, o.pick.title, productUrl(o.pick.handle, m), shift ? "#f1eafc" : "#ffffff") +
+    hero(m, shift ? PHOTO.shift : o.pick.thumbnail || PHOTO.welcome, o.pick.title, productUrl(o.pick.handle, m)) +
     gap(34) +
     h1(shift ? "For the light days, meet Shift" : `Meet ${esc(o.pick.title)}`) +
     p(text) +
