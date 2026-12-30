@@ -1,6 +1,7 @@
 import { Modules } from '@medusajs/framework/utils'
 import { INotificationModuleService, ICustomerModuleService } from '@medusajs/framework/types'
 import { SubscriberArgs, SubscriberConfig } from '@medusajs/medusa'
+import { signup, signupEnabled } from '../lib/email-flows/signup'
 import { EmailTemplates } from '../modules/email-notifications/templates'
 
 export default async function customerCreatedHandler({
@@ -19,6 +20,11 @@ export default async function customerCreatedHandler({
     if (!customer?.email) return
     // Guest checkouts also create a customer record: welcome only real accounts.
     if ((customer as any).has_account === false) return
+
+    if (signupEnabled()) {
+      await signup(container, { email: customer.email, name: customer.first_name, source: 'account' })
+      return
+    }
 
     if (notificationModuleService) await notificationModuleService.createNotifications({
       to: customer.email,

@@ -1,12 +1,15 @@
 import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { remindCart, findDueCarts } from "../../../../lib/email-flows/cart-reminder"
 import { buildWeekly } from "../../../../lib/email-flows/weekly"
+import { sendAfterOrder } from "../../../../lib/email-flows/after-order"
+import { sendFindBag, sendWelcome } from "../../../../lib/email-flows/signup"
 import { sendEmail } from "../../../../lib/email-flows/send"
 
 /**
- * POST /admin/email-flows/test  { flow: "cart" | "weekly" | "due", to?: string, cart_id?: string }
+ * POST /admin/email-flows/test  { flow: "welcome" | "find" | "cart" | "weekly" | "care" | "next" | "due", to?: string, cart_id?: string }
  * Sends a test copy (default to hello@cardle.lk). A cart test creates a real
  * single-use code but never marks the cart, so the customer's own reminder still goes out.
+ * The code in a "welcome" or "find" test is a sample and does not work.
  * "due" only lists the carts the job would email next, without sending anything.
  */
 export async function POST(req: MedusaRequest, res: MedusaResponse) {
@@ -33,5 +36,18 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
     })
     return res.json({ status: "sent", to, subject: email.subject })
   }
-  res.status(400).json({ message: 'flow must be "cart", "weekly" or "due"' })
+  const name = typeof body.name === "string" ? body.name : null
+  if (body.flow === "welcome") {
+    await sendWelcome(req.scope, to, name, "HELLO-SAMPLE", true)
+    return res.json({ status: "sent", to })
+  }
+  if (body.flow === "find") {
+    await sendFindBag(req.scope, to, "HELLO-SAMPLE", new Date(Date.now() + 4 * 24 * 3600_000), true)
+    return res.json({ status: "sent", to })
+  }
+  if (body.flow === "care" || body.flow === "next") {
+    await sendAfterOrder(req.scope, body.flow, to, name, [], true)
+    return res.json({ status: "sent", to })
+  }
+  res.status(400).json({ message: "Unknown flow" })
 }

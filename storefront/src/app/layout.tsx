@@ -1,4 +1,5 @@
 import CookieNotice from "@components/cookie-notice"
+import SignupPopup from "@components/signup-popup"
 import { getBaseURL } from "@lib/util/env"
 import { Metadata } from "next"
 import { IS_INDEXABLE, SITE_URL } from "@lib/util/site"
@@ -81,6 +82,7 @@ export default function RootLayout(props: { children: React.ReactNode }) {
         </Suspense>
         <main className="relative">{props.children}</main>
         <CookieNotice />
+        <SignupPopup />
       </body>
     </html>
   )

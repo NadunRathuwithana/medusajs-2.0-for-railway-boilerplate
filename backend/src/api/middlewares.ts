@@ -148,6 +148,20 @@ export default defineMiddlewares({
       ],
     },
     {
+      // Popup signup: a few tries per address, and a ceiling on codes per hour overall
+      // (storefront calls come from one IP, so there is no useful per-IP limit here).
+      matcher: "/store/signup",
+      method: ["POST"],
+      middlewares: [
+        rateLimit({ windowMs: 60 * 60_000, max: 4, keyPrefix: "signup", keyFn: (req) => String((req.body as any)?.email || "shared").toLowerCase().slice(0, 120) }),
+        rateLimit({ windowMs: 60 * 60_000, max: 150, keyPrefix: "signup-all", keyFn: () => "all" }),
+      ],
+    },
+    {
+      matcher: "/email/unsubscribe",
+      middlewares: [rateLimit({ windowMs: 60_000, max: 30, keyPrefix: "unsubscribe" })],
+    },
+    {
       // Public, unauthenticated, and cached — this limit is just a backstop
       // against abuse/scraping, not something Meta's normal polling cadence
       // should ever come close to.

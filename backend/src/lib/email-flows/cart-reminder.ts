@@ -1,9 +1,10 @@
 import type { MedusaContainer } from "@medusajs/framework/types"
 import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
 import { createPromotionsWorkflow } from "@medusajs/medusa/core-flows"
-import { isGuestPlaceholderEmail } from "../guest-email"
 import { cartReminderEmail, ReminderItem } from "./html"
+import { isUnsubscribed } from "./contacts"
 import { sendEmail } from "./send"
+import { firstName, newCode, realEmail, unsubscribeHeaders, unsubscribeUrl } from "./shared"
 
 /**
  * Cart reminder: 24 hours after the last bag was added, carts that never
@@ -14,27 +15,6 @@ import { sendEmail } from "./send"
 const STORE = (process.env.STORE_URL || "https://cardle.lk").replace(/\/$/, "")
 const CODE_HOURS = 48
 const MIN_SAVING = 100 // LKR; below this the email goes out without a code
-
-const skipList = () =>
-  (process.env.CART_REMINDER_SKIP_EMAILS || "")
-    .split(",")
-    .map((s) => s.trim().toLowerCase())
-    .filter(Boolean)
-
-const realEmail = (e?: string | null) => {
-  const x = (e || "").trim().toLowerCase()
-  if (!x || !x.includes("@")) return false
-  if (isGuestPlaceholderEmail(x)) return false
-  if (x.endsWith("@example.com") || x.endsWith("@cardle.lk") || x.endsWith("@test.com")) return false
-  return !skipList().includes(x)
-}
-
-function newCode() {
-  const abc = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
-  let s = ""
-  for (let i = 0; i < 6; i++) s += abc[Math.floor(Math.random() * abc.length)]
-  return `BACK-${s}`
-}
 
 const colombo = (d: Date) =>
   d.toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", hour12: true, timeZone: "Asia/Colombo" })
@@ -93,6 +73,10 @@ export async function remindCart(
   if (cart.completed_at) return { status: "completed" }
 
   if (!opts.test) {
+    if (await isUnsubscribed(cart.email)) {
+      await markCart(container, cart, { cart_reminder_skipped: "unsubscribed" })
+      return { status: "skipped_unsubscribed" }
+    }
     // Bought since with another cart, or already reminded this week: skip quietly.
     const ordered = (
       await knex.raw(`select 1 from "order" where lower(email) = lower(?) and created_at > ? and canceled_at is null limit 1`, [
@@ -140,6 +124,7 @@ export async function remindCart(
       variant: l.variant_title && !/default/i.test(l.variant_title) ? l.variant_title : null,
       quantity: qty,
       total: unit * qty,
+      full: full * qty,
       thumbnail: l.thumbnail,
     }
   })
@@ -148,7 +133,7 @@ export async function remindCart(
   let code: string | null = null
   let ends: Date | null = null
   if (saving >= MIN_SAVING) {
-    code = newCode()
+    code = newCode("BACK")
     ends = new Date(Date.now() + CODE_HOURS * 3600_000)
     await createPromotionsWorkflow(container).run({
       input: {
@@ -174,23 +159,25 @@ export async function remindCart(
 
   const qs = new URLSearchParams({ c: cart.id, utm_source: "email", utm_medium: "cart_reminder", utm_content: "button" })
   if (code) qs.set("code", code)
+  const to = opts.to || cart.email
+  const unsubscribe = unsubscribeUrl(to)
   const email = cartReminderEmail({
-    firstName: cart.first_name ? String(cart.first_name).split(" ")[0] : null,
+    firstName: firstName(cart.first_name),
     items,
     subtotal,
     saving: code ? saving : 0,
     code,
     endsLabel: ends ? colombo(ends) : null,
     recoverUrl: `${STORE}/api/cart/recover?${qs.toString()}`,
+    unsubscribe,
   })
 
-  const to = opts.to || cart.email
   await sendEmail({
     to,
     subject: opts.test ? `[Test] ${email.subject}` : email.subject,
     html: email.html,
     tag: "cart_reminder",
-    headers: { "List-Unsubscribe": "<mailto:hello@cardle.lk?subject=Unsubscribe%20cart%20reminders>" },
+    headers: unsubscribeHeaders(unsubscribe),
   })
   if (!opts.test) {
     await markCart(container, cart, { cart_reminder_sent_at: new Date().toISOString(), cart_reminder_code: code })
