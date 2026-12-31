@@ -1,6 +1,7 @@
 "use client"
 
 import { isGuestPlaceholderEmail } from "@lib/util/guest-email"
+import { ttIdentify, ttLines, ttSearch, ttTrack } from "./tiktok"
 
 const isClient = typeof window !== "undefined"
 
@@ -47,7 +48,9 @@ export const setMetaUserData = (src: {
   country_code?: string | null
   customer_id?: string | null
 }) => {
-  if (!isClient || !window.fbq || !PIXEL_ID) return
+  if (!isClient) return
+  ttIdentify({ email: src.email, phone: normalizePhone(src.phone), customer_id: src.customer_id })
+  if (!window.fbq || !PIXEL_ID) return
   const data: Record<string, string> = {}
   const put = (k: string, v?: string) => { if (v) data[k] = v }
   put("em", isGuestPlaceholderEmail(src.email) ? undefined : clean(src.email))
@@ -120,6 +123,7 @@ export const trackViewItemList = (list: {
 
 export const trackSearch = (search: { query: string; resultCount: number }) => {
   if (!isClient) return
+  ttSearch(search.query)
 
   if (window.fbq) {
     window.fbq("track", "Search", {
@@ -137,6 +141,7 @@ export const trackSearch = (search: { query: string; resultCount: number }) => {
 
 export const trackViewContent = (product: { id: string; name: string; price: number; currency: string }) => {
   if (!isClient) return
+  ttTrack("ViewContent", { lines: [{ ...product, quantity: 1 }], value: product.price, currency: product.currency })
 
   if (window.fbq) {
     window.fbq("track", "ViewContent", {
@@ -166,6 +171,7 @@ export const trackViewContent = (product: { id: string; name: string; price: num
 
 export const trackAddToCart = (item: { id: string; name: string; price: number; quantity: number; currency: string }) => {
   if (!isClient) return
+  ttTrack("AddToCart", { lines: [item], value: item.price * item.quantity, currency: item.currency })
 
   if (window.fbq) {
     window.fbq("track", "AddToCart", {
@@ -195,6 +201,7 @@ export const trackAddToCart = (item: { id: string; name: string; price: number; 
 
 export const trackInitiateCheckout = (cart: { items: any[]; total: number; currency: string }) => {
   if (!isClient) return
+  ttTrack("InitiateCheckout", { lines: ttLines(cart.items), value: cart.total, currency: cart.currency })
   const items = productLines(cart.items)
   const content_ids = items.map((i) => i.variant_id || i.id)
 
@@ -228,6 +235,8 @@ export const trackPurchase = (
   eventId: string
 ) => {
   if (!isClient) return
+  // Same event id as the server copy, so TikTok counts the order once.
+  ttTrack("Purchase", { lines: ttLines(order.items), value: order.total, currency: order.currency, eventId })
   const items = productLines(order.items)
   const content_ids = items.map((i) => i.variant_id || i.id)
 
@@ -303,6 +312,7 @@ export const trackAddPaymentInfo = (cart: {
   paymentType?: string
 }) => {
   if (!isClient) return
+  ttTrack("AddPaymentInfo", { lines: ttLines(cart.items), value: cart.total, currency: cart.currency })
 
   const content_ids = cart.items.map((i) => i.variant_id || i.id)
 

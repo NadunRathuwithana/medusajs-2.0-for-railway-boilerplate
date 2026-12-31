@@ -52,10 +52,10 @@ export default function PrivacyPolicyPage() {
         <section>
           <h2 className="text-2xl font-semibold text-bold mb-4">Analytics and Advertising</h2>
           <p className="mb-4">
-            We use the Meta Pixel and Google Analytics to understand how our website is used and to measure our ads. These tools set cookies and receive information about the pages you view and the products you add to your cart or buy.
+            We use the Meta Pixel, TikTok Pixel and Google Analytics to understand how our website is used and to measure our ads. These tools set cookies and receive information about the pages you view and the products you add to your cart or buy.
           </p>
           <p>
-            When you place an order we also send the purchase to Meta through its Conversions API. Your email, phone number, name, city and postal code are hashed (scrambled) before they are sent, together with your IP address and browser details. You can contact us at any time to ask about or object to this processing.
+            When you place an order we also send the purchase to Meta and TikTok from our server. Your email, phone number, name, city and postal code are hashed (scrambled) before they are sent, together with your IP address and browser details. You can contact us at any time to ask about or object to this processing.
           </p>
         </section>
 

@@ -2,6 +2,7 @@ interface Window {
   fbq?: any
   _fbq?: any
   gtag?: any
+  ttq?: any
   dataLayer?: any[]
 }
 

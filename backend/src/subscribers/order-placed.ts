@@ -7,6 +7,7 @@ import { SubscriberArgs, SubscriberConfig } from "@medusajs/medusa";
 import { EmailTemplates } from "../modules/email-notifications/templates";
 import { sendPurchaseEvent } from "../lib/meta-capi";
 import { sendGa4Purchase } from "../lib/ga4-mp";
+import { sendTikTokPurchase } from "../lib/tiktok-events";
 
 export default async function orderPlacedHandler({
   event: { data },
@@ -71,6 +72,7 @@ export default async function orderPlacedHandler({
     }
   }
   await sendGa4Purchase(order);
+  await sendTikTokPurchase(order);
 
   try {
     if (notificationModuleService)

@@ -67,6 +67,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 import MetaPixel from "@components/analytics/MetaPixel"
+import TikTokPixel from "@components/analytics/TikTokPixel"
 import MetaParamSync from "@components/analytics/MetaParamSync"
 import GoogleAnalytics from "@components/analytics/GoogleAnalytics"
 import { Suspense } from "react"
@@ -77,6 +78,7 @@ export default function RootLayout(props: { children: React.ReactNode }) {
       <body suppressHydrationWarning>
         <Suspense fallback={null}>
           <MetaPixel />
+          <TikTokPixel />
           <MetaParamSync />
           <GoogleAnalytics />
         </Suspense>

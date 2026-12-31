@@ -821,6 +821,10 @@ async function metaMatchKeys(): Promise<Record<string, string>> {
     if (gaCookie) out.ga_client_id = gaCookie
     if (fbc) out.fbc = fbc
     if (fbp) out.fbp = fbp
+    const ttclid = cookieStore.get("ttclid")?.value
+    const ttp = cookieStore.get("_ttp")?.value
+    if (ttclid) out.ttclid = ttclid
+    if (ttp) out.ttp = ttp
     if (clientIp) out.client_ip_address = clientIp
     if (eventSourceUrl) out.event_source_url = eventSourceUrl
   } catch {}
@@ -888,6 +892,10 @@ export async function placeOrder() {
     const metaMetadata: Record<string, string> = {}
     if (fbc) metaMetadata.fbc = fbc
     if (fbp) metaMetadata.fbp = fbp
+    const ttclid = cookieStore.get("ttclid")?.value
+    const ttp = cookieStore.get("_ttp")?.value
+    if (ttclid) metaMetadata.ttclid = ttclid
+    if (ttp) metaMetadata.ttp = ttp
     if (clientIp) metaMetadata.client_ip_address = clientIp
     if (eventSourceUrl) metaMetadata.event_source_url = eventSourceUrl
     const ua = headersList.get("user-agent")
