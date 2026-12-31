@@ -4,7 +4,7 @@ import { createPromotionsWorkflow } from "@medusajs/medusa/core-flows"
 import { cartReminderEmail, ReminderItem } from "./html"
 import { isUnsubscribed } from "./contacts"
 import { sendEmail } from "./send"
-import { firstName, newCode, realEmail, unsubscribeHeaders, unsubscribeUrl } from "./shared"
+import { firstName, newCode, realEmail, soldOutVariants, unsubscribeHeaders, unsubscribeUrl } from "./shared"
 
 /**
  * Cart reminder: 24 hours after the last bag was added, carts that never
@@ -102,13 +102,23 @@ export async function remindCart(
 
   const lines = (
     await knex.raw(
-      `select product_title, title, variant_title, quantity, unit_price, compare_at_unit_price, thumbnail, metadata
+      `select variant_id, product_title, title, variant_title, quantity, unit_price, compare_at_unit_price, thumbnail, metadata
          from cart_line_item where cart_id = ? and deleted_at is null order by created_at`,
       [cartId]
     )
   ).rows as any[]
-  const bags = lines.filter((l) => !l?.metadata?.packing)
-  if (!bags.length) return { status: "empty" }
+  // Never remind someone about a bag they can no longer buy, or one that was deleted.
+  const soldOut = await soldOutVariants(container)
+  const live = new Set(
+    (await knex.raw(`select v.id from product_variant v join product p on p.id = v.product_id where v.deleted_at is null and p.deleted_at is null and p.status = 'published'`)).rows.map((r: any) => r.id)
+  )
+  const inCart = lines.filter((l: any) => !l?.metadata?.packing)
+  const bags = inCart.filter((l: any) => live.has(l.variant_id) && !soldOut.has(l.variant_id))
+  if (!inCart.length) return { status: "empty" }
+  if (!bags.length) {
+    if (!opts.test) await markCart(container, cart, { cart_reminder_skipped: "sold_out" })
+    return { status: "skipped_sold_out" }
+  }
 
   let subtotal = 0
   let saving = 0

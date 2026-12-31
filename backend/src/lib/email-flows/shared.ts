@@ -52,10 +52,22 @@ export const unsubscribeHeaders = (url: string) => ({
 
 export type ShopProduct = EmailProduct & { id: string; subtitle: string | null; created_at: string }
 
+/** Variants that can't be bought: stock is tracked, no backorder, nothing left. */
+export async function soldOutVariants(container: MedusaContainer): Promise<Set<string>> {
+  const knex: any = container.resolve(ContainerRegistrationKeys.PG_CONNECTION)
+  const out = await knex.raw(
+    `select v.id from product_variant v
+       join product_variant_inventory_item vi on vi.variant_id = v.id and vi.deleted_at is null
+       join inventory_level il on il.inventory_item_id = vi.inventory_item_id and il.deleted_at is null
+      where v.deleted_at is null and v.manage_inventory and not v.allow_backorder
+      group by v.id having sum(il.stocked_quantity - il.reserved_quantity) <= 0`
+  )
+  return new Set(out.rows.map((r: any) => r.id))
+}
+
 /** Published bags that can be bought now, with the lowest live price, keyed by product id. */
 export async function shopProducts(container: MedusaContainer): Promise<Map<string, ShopProduct>> {
   const query: any = container.resolve(ContainerRegistrationKeys.QUERY)
-  const knex: any = container.resolve(ContainerRegistrationKeys.PG_CONNECTION)
   const { data: regions } = await query.graph({ entity: "region", fields: ["id", "currency_code"], filters: { currency_code: "lkr" } })
   const regionId = regions[0]?.id
   if (!regionId) throw new Error("No LKR region")
@@ -65,15 +77,7 @@ export async function shopProducts(container: MedusaContainer): Promise<Map<stri
     filters: { status: "published" },
     context: { variants: { calculated_price: QueryContext({ region_id: regionId, currency_code: "lkr" }) } },
   })
-  // Variants that can't be bought: stock is tracked, no backorder, nothing left.
-  const out = await knex.raw(
-    `select v.id from product_variant v
-       join product_variant_inventory_item vi on vi.variant_id = v.id and vi.deleted_at is null
-       join inventory_level il on il.inventory_item_id = vi.inventory_item_id and il.deleted_at is null
-      where v.deleted_at is null and v.manage_inventory and not v.allow_backorder
-      group by v.id having sum(il.stocked_quantity - il.reserved_quantity) <= 0`
-  )
-  const soldOut = new Set(out.rows.map((r: any) => r.id))
+  const soldOut = await soldOutVariants(container)
   const shop = new Map<string, ShopProduct>()
   for (const x of all as any[]) {
     if (x?.metadata?.internal || x?.handle === "internal-packing") continue
